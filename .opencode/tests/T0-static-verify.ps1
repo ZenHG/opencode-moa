@@ -151,31 +151,41 @@ foreach ($scriptPath in @($installPs1, $installSh)) {
     }
 }
 
-Write-Host "`n=== opencode.json permission security ===" -ForegroundColor Yellow
+Write-Host "`n=== opencode.json permission security (V2 ordered ruleset) ===" -ForegroundColor Yellow
 $ocJsonRaw = Get-Content (Join-Path $base "opencode.json") -Raw -Encoding utf8
 $oc = $ocJsonRaw | ConvertFrom-Json
 Check "no instructions AGENTS.md reference" ($ocJsonRaw -notmatch '"instructions"')
-Check "global * ask" ($oc.permission."*" -eq "ask")
-Check "bash * ask first" ($oc.permission.bash."*" -eq "ask")
-$bashKeys = @($oc.permission.bash.PSObject.Properties.Name)
-foreach ($k in @('git status *','git diff *','git log *','grep *','rg *','ls *','Get-ChildItem *','Get-Content *','Select-String *','cd *','npm run *','pwsh .opencode/tests/*')) {
-    Check "bash allow: $k" ($bashKeys -contains $k)
+$leftovers = @($oc.PSObject.Properties.Name | Where-Object { $_ -in @('permission','agent','provider','snapshot','subagent_depth') })
+Check "no V1 leftovers (permission/agent/provider/snapshot/subagent_depth)" ($leftovers.Count -eq 0)
+Check "global * ask" (@($oc.permissions | Where-Object { $_.action -eq '*' -and $_.resource -eq '*' -and $_.effect -eq 'ask' }).Count -eq 1)
+Check "shell * ask" (@($oc.permissions | Where-Object { $_.action -eq 'shell' -and $_.resource -eq '*' -and $_.effect -eq 'ask' }).Count -eq 1)
+$permRules = @($oc.permissions)
+$shellAllow = @($permRules | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
+foreach ($k in @('git status *','git diff *','git log *','grep *','rg *','ls *','Get-ChildItem *','Get-Content *','Select-String *','cd *','npm run *','pwsh .opencode/tests/*','*$env:TEMP*','*$env:TMP*','*/tmp/*')) {
+    Check "shell allow: $k" ($shellAllow -contains $k)
 }
 foreach ($k in @('rm *','del *','Remove-Item *','rd *','rmdir *')) {
-    Check "bash ask: $k" ($oc.permission.bash.$k -eq "ask")
+    Check "shell ask: $k" (@($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -eq $k -and $_.effect -eq 'ask' }).Count -eq 1)
 }
-Check "read *.env deny" ($oc.permission.read."*.env" -eq "deny")
-Check "read *.env.example allow" ($oc.permission.read."*.env.example" -eq "allow")
-$agentBlockCount = @($oc.agent.PSObject.Properties.Name).Count
+Check "read *.env deny" (@($permRules | Where-Object { $_.action -eq 'read' -and $_.resource -eq '*.env' -and $_.effect -eq 'deny' }).Count -eq 1)
+Check "read *.env.example allow" (@($permRules | Where-Object { $_.action -eq 'read' -and $_.resource -eq '*.env.example' -and $_.effect -eq 'allow' }).Count -eq 1)
+Check "external_directory ask (V1 parity)" (@($permRules | Where-Object { $_.action -eq 'external_directory' -and $_.effect -eq 'ask' }).Count -eq 1)
+Check "experimental.subagent_depth = 2" ($oc.experimental.subagent_depth -eq 2)
+Check "experimental.todo = true" ($oc.experimental.todo -eq $true)
+Check "compaction.buffer = 15000" ($oc.compaction.buffer -eq 15000)
+Check "snapshots = true" ($oc.snapshots -eq $true)
+Check "mcp.servers.moa-loop disabled=false" ($oc.mcp.servers.'moa-loop'.disabled -eq $false)
+$agentBlockCount = @($oc.agents.PSObject.Properties.Name).Count
 Check "agent override blocks = 16" ($agentBlockCount -eq 16)
-$mcpDenyCount = ([regex]::Matches($ocJsonRaw, '"\*_\*":')).Count
+$mcpDenyCount = @($permRules | Where-Object { $_.action -eq '*_*' -and $_.effect -eq 'deny' }).Count + @($oc.agents.PSObject.Properties.Value.permissions | Where-Object { $_.action -eq '*_*' -and $_.effect -eq 'deny' }).Count
 Check "MCP deny (*_*) in 16 agent blocks only" ($mcpDenyCount -eq 16)
 $isolatedAgents = @("中级·工程","中级·创意","中级·码农","中级·融合","旗舰·架构","旗舰·规划","旗舰·工程","旗舰·融合","旗舰·质检","前端·逻辑","前端·动效","前端·总工","融合·保底","残差提取","置信度评估")
 foreach ($a in $isolatedAgents) {
-    $p = $oc.agent.$a.permission
-    Check "$a read=deny" ($p.read -eq "deny")
-    Check "$a bash=deny" ($p.bash -eq "deny")
-    Check "$a no self-fetch (grep/glob/list/webfetch)" ($p.grep -eq "deny" -and $p.glob -eq "deny" -and $p.list -eq "deny" -and $p.webfetch -eq "deny")
+    $p = @($oc.agents.$a.permissions)
+    $eff = { param($act) @($p | Where-Object { $_.action -eq $act -and $_.effect -eq 'deny' }).Count -gt 0 }
+    Check "$a read=deny" (& $eff 'read')
+    Check "$a shell=deny" (& $eff 'shell')
+    Check "$a no self-fetch (grep/glob/list/webfetch)" ((& $eff 'grep') -and (& $eff 'glob') -and (& $eff 'list') -and (& $eff 'webfetch'))
 }
 
 Write-Host "`n=== Agent YAML task whitelist (material source contract) ===" -ForegroundColor Yellow
@@ -193,16 +203,15 @@ $qaYaml = Get-Content (Join-Path $agentDir "旗舰·质检.md") -Raw -Encoding u
 Check "旗舰·质检 task(工具人)=allow (独立取证)" ($qaYaml -match 'task:\s*\r?\n\s*"工具人":\s*allow')
 $execYaml = Get-Content (Join-Path $agentDir "旗舰·执行.md") -Raw -Encoding utf8
 Check "旗舰·执行 task=deny" ($execYaml -match 'task:\s*deny')
-$execPerm = $oc.agent.'旗舰·执行'.permission
-Check "旗舰·执行 keeps read/bash (executor)" ($execPerm.read -ne "deny" -and $execPerm.bash -ne "deny")
-Check "旗舰·执行 moa-loop_* allow (LongLoop state writes)" ($execPerm."moa-loop_*" -eq "allow")
-$taskObjCount = ([regex]::Matches($ocJsonRaw, '"task":  \{')).Count
-Check "task object only in global permission (1)" ($taskObjCount -eq 1)
-$askStarCount = ([regex]::Matches($ocJsonRaw, '"\*":\s*"ask"')).Count
-Check '`"*"`: ask only global+bash (2)' ($askStarCount -eq 2)
+$execPerm = @($oc.agents.'旗舰·执行'.permissions)
+$execDeny = @($execPerm | Where-Object { $_.action -in @('read','shell') -and $_.effect -eq 'deny' })
+Check "旗舰·执行 keeps read/shell (executor)" ($execDeny.Count -eq 0)
+Check "旗舰·执行 moa-loop_* allow (LongLoop state writes)" (@($execPerm | Where-Object { $_.action -eq 'moa-loop_*' -and $_.effect -eq 'allow' }).Count -eq 1)
+$askStarCount = @($permRules | Where-Object { $_.resource -eq '*' -and $_.effect -eq 'ask' }).Count
+Check 'ask rules on resource * = 3 (any/shell/external_directory)' ($askStarCount -eq 3)
 
 Write-Host "`n=== task whitelist consistency (opencode.json / router / installers) ===" -ForegroundColor Yellow
-$taskWhitelist = @($oc.permission.task.PSObject.Properties.Name | Where-Object { $_ -ne '*' })
+$taskWhitelist = @($permRules | Where-Object { $_.action -eq 'subagent' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
 Check "task whitelist = 21" ($taskWhitelist.Count -eq 21)
 $routerRaw = Get-Content (Join-Path $agentDir "门童.md") -Raw -Encoding utf8
 $rm = [regex]::Match($routerRaw, '(?s)task:\s*\r?\n(?:\s+["''][^"'']+["'']:\s*deny\r?\n)?(?<body>(?:\s+["''][^"'']+["'']:\s*allow\r?\n)+)')
