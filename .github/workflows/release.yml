@@ -1,9 +1,11 @@
 name: Release
 
 on:
-  push:
+  # 顺序保证：只在 CI 跑完且成功时发布（CI 红 → 不触发 Release）
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches: [master]
-    paths: ['CHANGELOG.md']
   workflow_dispatch:
     inputs:
       dry_run:
@@ -21,10 +23,22 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: "Guard: triggering CI must be green"
+        if: github.event_name == 'workflow_run'
+        shell: bash
+        run: |
+          CONC='${{ github.event.workflow_run.conclusion }}'
+          echo "触发本次发布的 CI 结论: $CONC"
+          if [ "$CONC" != "success" ]; then
+            echo "::error::CI 未成功（$CONC），拒绝发布"
+            exit 1
+          fi
+
       - name: Checkout (full history for tag enumeration)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Resolve latest version from CHANGELOG
         id: ver
@@ -53,11 +67,12 @@ jobs:
         if: steps.ver.outputs.version != ''
         shell: bash
         env:
-          SHA: ${{ github.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          # push 触发时强依赖真实 CI 结果；手动 dispatch 无外部 CI 运行，回退到下方内联 T0 门禁
-          if [ "${{ github.event_name }}" != "push" ]; then
-            echo "非 push 触发（${{ github.event_name }}），无外部 CI 运行，依赖下方内联 T0 门禁"
+          # workflow_run 触发：触发者必须是成功的 CI（Guard 步骤已挡掉非 success）
+          # 手动 dispatch：无外部 CI 运行，回退到下方内联 T0 门禁
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then
+            echo "非 workflow_run 触发（${{ github.event_name }}），无外部 CI 运行，依赖下方内联 T0 门禁"
             echo "enforced=inline" >> "$GITHUB_OUTPUT"
             exit 0
           fi

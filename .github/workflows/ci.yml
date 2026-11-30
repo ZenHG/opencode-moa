@@ -1,4 +1,6 @@
 # Layer 0 Static Verify
+name: CI
+
 on:
   push:
     branches: [master]

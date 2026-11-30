@@ -31,8 +31,25 @@ Write-Host "已推送 master，Release workflow 触发中..." -ForegroundColor G
 
 if ($NoWatch) { exit 0 }
 
-# 5. 轮询本次 push 对应的 Release run，直到出结果
 $sha = git rev-parse HEAD
+
+# 5. 先等 CI 跑完（顺序硬要求：CI 红 → 不发布）
+Write-Host "等待 CI（Layer 0）..." -ForegroundColor Cyan
+$ciOk = $false
+for ($i = 1; $i -le 60; $i++) {
+    Start-Sleep -Seconds 10
+    $runs = gh run list --workflow ci.yml --commit $sha --json databaseId,status,conclusion --limit 1 2>$null | ConvertFrom-Json
+    if (-not $runs -or -not $runs[0]) { continue }
+    $run = $runs[0]
+    if ($run.status -in @("queued", "in_progress")) { Write-Host "  [$i] CI 运行中 ($($run.databaseId))..."; continue }
+    if ($run.conclusion -eq "success") { $ciOk = $true; Write-Host "✓ CI 全绿 ($($run.databaseId))" -ForegroundColor Green; break }
+    Write-Host "✗ CI 未通过（conclusion=$($run.conclusion)）——中止发布" -ForegroundColor Red
+    gh run view $run.databaseId --log-failed 2>$null | Select-Object -First 40
+    exit 1
+}
+if (-not $ciOk) { throw "等待 CI 超时（10 分钟）——中止发布" }
+
+# 6. 再等 Release workflow（由 CI 完成事件触发）
 for ($i = 1; $i -le 60; $i++) {
     Start-Sleep -Seconds 10
     $runs = gh run list --workflow release.yml --commit $sha --json databaseId,status,conclusion --limit 1 2>$null | ConvertFrom-Json
