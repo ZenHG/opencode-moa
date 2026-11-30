@@ -46,6 +46,22 @@ pwsh .opencode/tests/T0-static-verify.ps1
 
 > 仓库已移除 `.githooks`（本地个人工作流）。发版机制完全由 CI 负责：push `master` 且 `CHANGELOG.md` 头部版本号变更时，`release.yml` 自动打 tag + 建 Release。
 
+## 假绿清单（看起来通过了，其实没验）
+
+1. **断言写在 `exit` 之后 = 死码**。本项目踩过两次：T0 的 `exit ($fail -gt 0)` 后面追加的断言从未执行，绿灯是假的。T0 现有元断言「exit 唯一且在最后」。
+2. **汇总行在断言之前打印 = 少算**。汇总块必须紧贴 `exit` 之前，否则计数不含新增断言。
+3. **卫生闸扫的是 `git ls-files`，不是磁盘**。新写的、还没 `git add` 的文件不在扫描范围；T0 的「未跟踪且未被忽略 = 0」就是补这个。
+4. **SKIP ≠ PASS**；退出码含义按脚本而定，别把「没跑」当「过了」。
+5. **过拟合的绿灯**：只测紧贴本次实现的形态、或为让绿灯成立去改判据/补豁免，只证明想象力不够。反向验证（故意改错必须判红）才算证据。
+6. **单测绿 ≠ 端到端绿**：静态断言管形状，行为要至少一次真实 `opencode run` 探针。
+
+## 开源卫生（公开面纪律）
+
+- 仓库是公开的，读者只有代码：**不写内部称呼、对话原话、本机路径（盘符/家目录）、主机名**。
+- 提交身份用 GitHub noreply：`git log --format='%ae' | sort -u` 只应出现 `@users.noreply.github.com`。
+- 想忽略的东西，规则必须写进 `.gitignore`；`.git/info/exclude` 只在本机生效，T0 会查逃逸。
+- 新增联网/下载/子进程/可选依赖时，同步改 `SECURITY.md` 与 `THIRD-PARTY-NOTICES.md`。
+- 发布前读 `RELEASING.md`。
 ## 多语言规范
 
 本项目面向多语言用户，但**包版本号单一、贯穿所有语言**，不按语言拆 repo / tag / Release。
