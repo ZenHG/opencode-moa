@@ -25,7 +25,7 @@
 
 OpenCode MoA 是 OpenCode 的 Mixture of Agents 配置包。它让多个模型**同时思考同一个问题**，然后融合出单一模型无法达到的输出质量。你不需要换工具、不需要写代码、不需要 API 额度——只需要把文件放进项目，重启 OpenCode。
 
-**22 个 agent · 5 个命令 · 3 个技能 · 30 秒部署**
+**21 个 agent · 5 个命令 · 3 个技能 · 30 秒部署**
 
 ---
 
@@ -104,7 +104,7 @@ OpenCode MoA 是 OpenCode 的 Mixture of Agents 配置包。它让多个模型**
 1. 克隆仓库：`git clone https://github.com/ZenHG/opencode-moa.git`
 2. 在 OpenCode（当前项目）中发送：
 
-> 请按这个仓库，帮我把 22 个 agent、5 个命令、3 个技能全部部署到当前项目
+> 请按这个仓库，帮我把 21 个 agent、5 个命令、3 个技能全部部署到当前项目
 
 3. AI 会直接读取仓库里的 `.opencode/` 与 `opencode.json` 源文件，自动创建所有文件。完成后**重启 OpenCode** 即可。
 
@@ -251,7 +251,7 @@ rm -rf your-project/.moa/
 
 ---
 
-## 22 个 Agent
+## 21 个 Agent
 
 ```
 门童 / concierge-router (Flash)
@@ -263,7 +263,6 @@ rm -rf your-project/.moa/
  │   视觉翻译 / vision-translator   (Qwen3.7 Plus)        截图/UI→文字；日志/图表/文档→解构
  │
   ├── 残差提取 (Flash)          分析多方案间的分歧
-  ├── 置信度评估 (DeepSeek V4.1 Flash)       评估融合结果置信度
  │
  ├── 中级意见层 ──────────────────────────────────
  │   中级·工程 / mid-eng    (Kimi K3.1 Pro)   工程视角方案

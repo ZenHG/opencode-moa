@@ -23,7 +23,7 @@
 
 OpenCode MoA is a Mixture of Agents configuration package for OpenCode. It lets multiple models **think about the same problem simultaneously**, then fuse into an output quality a single model can't reach. You don't need to switch tools, write code, or have an API quota — just drop the files into your project and restart OpenCode.
 
-**22 agents · 5 commands · 3 skills · 30-second deploy**
+**21 agents · 5 commands · 3 skills · 30-second deploy**
 
 ---
 
@@ -75,7 +75,7 @@ Three independent plans from three different models naturally form a "consensus 
 1. Clone the repo: `git clone https://github.com/ZenHG/opencode-moa.git`
 2. In OpenCode (opened in your project), send:
 
-> Deploy all 22 agents, 5 commands, and 3 skills from the opencode-moa repo into the current project
+> Deploy all 21 agents, 5 commands, and 3 skills from the opencode-moa repo into the current project
 
 3. The AI reads the real source files (`.opencode/agents/`, `opencode.json`) and creates all files automatically. **Restart OpenCode** when done.
 
@@ -180,7 +180,7 @@ rm -rf your-project/.moa/
 
 Opinion and fusion agents use `---section-name---` markers for structured output (opinion: `---记忆层---` + `---方案---` + `---红线---`; fusion: `---融合方案---` + `---分歧裁决---` + `---白名单---` + `---红线---` + `---验收标准---`), enabling downstream parsing and acceptance verification. Anti-cheat prevents implementation agents from cutting corners: baseline non-regression, forbidden actions (skip/mock/delete tests), hidden spot-checks (暗线), stop-loss. Acceptance criteria are frozen in `.moa/界线.json`. Deep-dive: [fault tolerance, cost, security, FAQ](docs/README-details.md).
 
-## 22 Agents
+## 21 Agents
 
 > The English name is the logical role; the Chinese in parentheses is the **exact filename** under `.opencode/agents/`. Call visible agents directly with `@` (`@门童`, `@工具人`, `@闪电侠`, `@视觉翻译`); the 18 `[hidden]` agents are orchestrated by 门童 via the Task tool and are not directly @-callable.
 
@@ -194,7 +194,6 @@ concierge-router (门童, Flash)
  │   vision-translator (视觉翻译, Qwen3.7 Plus ) screenshot/UI→text; logs/diagrams/docs→decomposition
  │
  ├── residual-extractor  (残差提取,  Flash     ) analyze divergence between plans
- ├── confidence-assessor (置信度评估, DeepSeek V4.1 Flash    ) assess fusion result confidence
  │
  ├── Mid-tier opinion layer ─────────────────────────────────────────────
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) engineering view

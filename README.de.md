@@ -264,7 +264,6 @@ concierge-router (门童, Flash)
  │   vision-translator (视觉翻译, Qwen3.7 Plus ) Screenshot/UI→Text; Protokolle/Dokumente→Zerlegung
  │
  ├── Residual-Extractor  (残差提取,  Flash     ) analysiert die Divergenz zwischen Plänen
- ├── Confidence-Assessor (置信度评估, DeepSeek V4.1 Flash    ) bewertet das Vertrauen in das Fusionsresultat
  │
  ├── Mittlere Meinungs-Ebene ─────────────────────────────────────────────
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) ingenieurtechnische Sicht

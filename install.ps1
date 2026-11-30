@@ -198,7 +198,6 @@ $moaConfig = @'
     { "action": "subagent", "resource": "前端·总工", "effect": "allow" },
     { "action": "subagent", "resource": "融合·保底", "effect": "allow" },
     { "action": "subagent", "resource": "残差提取", "effect": "allow" },
-    { "action": "subagent", "resource": "置信度评估", "effect": "allow" },
     { "action": "webfetch", "resource": "*", "effect": "allow" },
     { "action": "read", "resource": "*", "effect": "allow" },
     { "action": "read", "resource": "*.env", "effect": "deny" },
@@ -408,19 +407,6 @@ $moaConfig = @'
         { "action": "edit", "resource": "*", "effect": "deny" }
       ]
     },
-    "置信度评估": {
-      "permissions": [
-        { "action": "*_*", "resource": "*", "effect": "deny" },
-        { "action": "read", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" },
-        { "action": "grep", "resource": "*", "effect": "deny" },
-        { "action": "glob", "resource": "*", "effect": "deny" },
-        { "action": "list", "resource": "*", "effect": "deny" },
-        { "action": "webfetch", "resource": "*", "effect": "deny" },
-        { "action": "websearch", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": "*", "effect": "deny" }
-      ]
-    }
   },
   "compaction": {
     "auto": true,

@@ -25,7 +25,7 @@
 
 OpenCode MoA est un package de configuration Mixture of Agents pour OpenCode. Il permet à plusieurs modèles **de réfléchir au même problème simultanément**, puis de fusionner en une qualité de sortie qu'un seul modèle ne peut atteindre. Vous n'avez pas besoin de changer d'outils, d'écrire du code ou d'avoir un quota d'API — il suffit de déposer les fichiers dans votre projet et de redémarrer OpenCode.
 
-**22 agents · 5 commandes · 3 compétences · déploiement en 30 secondes**
+**21 agents · 5 commandes · 3 compétences · déploiement en 30 secondes**
 
 ---
 
@@ -107,7 +107,7 @@ Trois plans indépendants de trois modèles différents forment naturellement un
 1. Clonez le dépôt : `git clone https://github.com/ZenHG/opencode-moa.git`
 2. Dans OpenCode (ouvert dans votre projet), envoyez :
 
-> Déployer tous les 22 agents, 5 commandes et 3 compétences du dépôt opencode-moa dans le projet actuel
+> Déployer tous les 21 agents, 5 commandes et 3 compétences du dépôt opencode-moa dans le projet actuel
 
 3. L'IA lit les vrais fichiers sources (`.opencode/`, `opencode.json`) et crée tous les fichiers automatiquement. **Redémarrez OpenCode** une fois terminé.
 
@@ -252,7 +252,7 @@ Les agents d'opinion et de fusion utilisent des marqueurs `---nom-section---`. C
 Empêche les agents d'implémentation de contourner les règles : non-régression de base, actions interdites (sauter/moquer/supprimer des tests), contrôles aléatoires cachés, vérification des différences d'implémentation, stop-loss (3 tentatives par élément, retour en arrière en cas de régression). Modèle de critères d'acceptation dans `.moa/界线.json`.
 
 
-## 22 Agents
+## 21 Agents
 
 > Le nom en anglais est le rôle logique ; le chinois entre parenthèses est le **nom de fichier exact** sous `.opencode/agents/` — vous les appelez avec `@` (par exemple `@门童`).
 
@@ -266,7 +266,6 @@ concierge-routeur (门童, Flash)
  │   traducteur visuel          (视觉翻译, Qwen3.7 Plus ) capture d'écran/UI→texte ; journaux/diagrammes/documents→décomposition
  │
  ├── extracteur de résidus  (残差提取,  Flash     ) analyser la divergence entre les plans
- ├── évaluateur de confiance   (置信度评估, DeepSeek V4.1 Flash    ) évaluer la confiance du résultat de fusion
  │
  ├── Couche d'opinion intermédiaire ─────────────────────────────────────────────
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) vue d'ingénierie

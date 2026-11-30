@@ -45,6 +45,44 @@
 </details>
 ---
 
+## v0.0.28（2026-11-30）
+
+<details open>
+<summary>🇬🇧 English</summary>
+
+Replaced self-assessed confidence with verify-first routing and evidence-root bookkeeping; 置信度评估 agent removed (22 → 21 agents).
+
+### Breaking (P0)
+- 门童: verify-first (run `repro` verifier, deliver on pass) + computable routing metrics (evidence parse rate / verified rate / verifier pass rate). Self-scoring removed.
+- 残差提取: output `---断言与证据根---` with claims / evidence_roots (deduped by `kind+ref`) / conflicts.
+- 融合层 ×3: `---冲突集---` section, conflicts sorted and passed through unresolved (`resolved: false`); no voting as justification.
+- 旗舰·质检: certificate (`claim/result/rerun/judge`) + dual-source replication for P0/P1; permissions inverted to read-allowed / edit-denied.
+- `置信度评估` agent deleted; subagent whitelist 21 → 20; agent overrides 16 → 15.
+
+### Docs
+- AGENTS.md, README×7 (21 agents), CHANGELOG synced.
+
+</details>
+
+<details>
+<summary>🇨🇳 中文</summary>
+
+用 verify-first 路由与证据根记账取代自评置信度；删除 置信度评估 agent（22 → 21 个 agent）。
+
+### 破坏性变更（P0）
+- 门童：verify-first（跑 `repro` 验证器，通过即交付）+ 可计算路由判据（证据可解析率/已验证率/验证器通过率），自评作废。
+- 残差提取：输出 `---断言与证据根---`（claims / evidence_roots 按 `kind+ref` 去重 / conflicts）。
+- 融合层 ×3：新增 `---冲突集---`，冲突排序后不消解（`resolved: false`）；禁止以票数作通过理由。
+- 旗舰·质检：证书（`claim/result/rerun/judge`）+ P0/P1 双源复现；权限反转为「能读不能写」。
+- 删除 `置信度评估`；subagent 白名单 21 → 20；agent override 16 → 15。
+
+### 文档
+- AGENTS.md、README×7（21 个 agent）、CHANGELOG 同步。
+
+</details>
+
+---
+
 ## v0.0.27（2026-11-30）
 
 <details open>

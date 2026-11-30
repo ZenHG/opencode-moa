@@ -22,7 +22,7 @@ Check "opencode.json" (Test-Path (Join-Path $base "opencode.json"))
 
 Write-Host "`n=== Agent count ===" -ForegroundColor Yellow
 $agents = Get-ChildItem "$agentDir/*.md" -ErrorAction SilentlyContinue
-Check "Agent files = 22" ($agents.Count -eq 22)
+Check "Agent files = 21" ($agents.Count -eq 21)
 
 Write-Host "`n=== Command count ===" -ForegroundColor Yellow
 $cmds = Get-ChildItem "$cmdDir/*.md" -ErrorAction SilentlyContinue
@@ -59,7 +59,6 @@ $expectedModels = @{
     "前端·动效"  = "mimo-v2.6-pro#t0.5"
     "前端·总工"  = "deepseek-v4.1-flash#t0.5-max"
     "残差提取"  = "deepseek-v4.1-flash#t0.3-high"
-    "置信度评估" = "deepseek-v4.1-flash#t0.2-max"
     "融合·保底"  = "deepseek-v4-pro#t0.3-max"
 }
 
@@ -239,10 +238,10 @@ Check "compaction.buffer = 15000" ($oc.compaction.buffer -eq 15000)
 Check "snapshots = true" ($oc.snapshots -eq $true)
 Check "mcp.servers.moa-loop disabled=false" ($oc.mcp.servers.'moa-loop'.disabled -eq $false)
 $agentBlockCount = @($oc.agents.PSObject.Properties.Name).Count
-Check "agent override blocks = 16" ($agentBlockCount -eq 16)
+Check "agent override blocks = 15" ($agentBlockCount -eq 15)
 $mcpDenyCount = @($permRules | Where-Object { $_.action -eq '*_*' -and $_.effect -eq 'deny' }).Count + @($oc.agents.PSObject.Properties.Value.permissions | Where-Object { $_.action -eq '*_*' -and $_.effect -eq 'deny' }).Count
-Check "MCP deny (*_*) in 16 agent blocks only" ($mcpDenyCount -eq 16)
-$isolatedAgents = @("中级·工程","中级·创意","中级·码农","中级·融合","旗舰·架构","旗舰·规划","旗舰·工程","旗舰·融合","前端·逻辑","前端·动效","前端·总工","融合·保底","残差提取","置信度评估")
+Check "MCP deny (*_*) in 15 agent blocks only" ($mcpDenyCount -eq 15)
+$isolatedAgents = @("中级·工程","中级·创意","中级·码农","中级·融合","旗舰·架构","旗舰·规划","旗舰·工程","旗舰·融合","前端·逻辑","前端·动效","前端·总工","融合·保底","残差提取")
 foreach ($a in $isolatedAgents) {
     $p = @($oc.agents.$a.permissions)
     $eff = { param($act) @($p | Where-Object { $_.action -eq $act -and $_.effect -eq 'deny' }).Count -gt 0 }
@@ -257,7 +256,7 @@ foreach ($a in $opinionTaskAgents) {
     $p = Get-AgentPerm $a
     Check "$a subagent(工具人)=allow (取证)" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '工具人' -and $_.effect -eq 'allow' }).Count -eq 1)
 }
-$fusionInnerAgents = @("中级·融合","旗舰·融合","前端·总工","融合·保底","残差提取","置信度评估")
+$fusionInnerAgents = @("中级·融合","旗舰·融合","前端·总工","融合·保底","残差提取")
 foreach ($a in $fusionInnerAgents) {
     $p = Get-AgentPerm $a
     Check "$a subagent(*)=deny (纯内联)" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1)
@@ -281,7 +280,7 @@ Check 'ask rules on resource * = 3 (any/shell/external_directory)' ($askStarCoun
 
 Write-Host "`n=== task whitelist consistency (opencode.json / router / installers) ===" -ForegroundColor Yellow
 $taskWhitelist = @($permRules | Where-Object { $_.action -eq 'subagent' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
-Check "task whitelist = 21" ($taskWhitelist.Count -eq 21)
+Check "task whitelist = 20" ($taskWhitelist.Count -eq 20)
 $routerRaw = Get-Content (Join-Path $agentDir "门童.md") -Raw -Encoding utf8
 $routerMissing = @($taskWhitelist | Where-Object { $routerRaw -notmatch [regex]::Escape($_) })
 Check "router body covers all 21 downstream agents (missing: $($routerMissing -join ','))" ($routerMissing.Count -eq 0)
@@ -358,11 +357,11 @@ $readmeEn = Join-Path $base "README.md"
 $readmeZh = Join-Path $base "README.zh.md"
 if (Test-Path $readmeEn) {
     $en = Get-Content $readmeEn -Raw -Encoding utf8
-    Check "README.md asserts 22 agents / 5 commands / 3 skills" ($en -match "22 agents · 5 commands · 3 skills")
+    Check "README.md asserts 21 agents / 5 commands / 3 skills" ($en -match "21 agents · 5 commands · 3 skills")
 } else { Check "README.md exists" $false }
 if (Test-Path $readmeZh) {
     $zh = Get-Content $readmeZh -Raw -Encoding utf8
-    Check "README.zh.md asserts 22 个 agent / 5 个命令 / 3 个技能" ($zh -match "22 个 agent · 5 个命令 · 3 个技能")
+    Check "README.zh.md asserts 21 个 agent / 5 个命令 / 3 个技能" ($zh -match "21 个 agent · 5 个命令 · 3 个技能")
 } else { Check "README.zh.md exists" $false }
 
 Write-Host "`n==============================" -ForegroundColor Yellow
