@@ -171,6 +171,16 @@ Check "残差提取 引用不可解析 → unverifiable" ($residRaw -match 'pars
 Check "残差提取 冲突不消解 resolved:false" ($residRaw -match 'resolved: false')
 Check "残差提取 输出节 = ---断言与证据根---" ($residRaw -match '---断言与证据根---')
 
+Write-Host "`n=== 冲突集不消解（融合层）===" -ForegroundColor Yellow
+foreach ($n in @('旗舰·融合','中级·融合','融合·保底')) {
+    $r = Get-Content (Join-Path $agentDir "$n.md") -Raw -Encoding utf8
+    Check "$n 含 ---冲突集--- 节" ($r -match '---冲突集---')
+    Check "$n resolved: false" ($r -match 'resolved: false')
+    Check "$n 不裁决/不择一" ($r -match '不裁决' -and $r -notmatch '矛盾型 → 择一')
+}
+$flagshipFuse = Get-Content (Join-Path $agentDir "旗舰·融合.md") -Raw -Encoding utf8
+Check "旗舰·融合 读出须引用证据根、禁引票数" ($flagshipFuse -match '引用证据根 id' -and $flagshipFuse -match '禁止引用票数')
+
 
 Write-Host "`n=== Install script consistency ===" -ForegroundColor Yellow
 $installPs1 = Join-Path $base "install.ps1"
