@@ -32,10 +32,11 @@ pwsh .opencode/tests/T0-static-verify.ps1
 
 ## 发版规范（CHANGELOG 驱动，全自动）
 
-发版**唯一入口**是 `CHANGELOG.md`：在文件顶部加一个 `## vX.Y.Z（日期）` 节并 push 到 `master`，GitHub Actions 会自动打 tag、建 Release、上传 `zip`/`tar.gz` 源码归档。你**不需要**手动打 tag 或手动建 Release。
+发版**唯一入口**是 `CHANGELOG.md`：在文件顶部加一个 `## vX.Y.Z（日期）` 节并 push 到 `master`；顺序是**先 CI 后 Release**——CI（`ci.yml`）跑完且为 success 才触发 Release（`workflow_run`），CI 红则 Release 根本不启动。GitHub Actions 会自动打 tag、建 Release、上传 `zip`/`tar.gz` 源码归档。你**不需要**手动打 tag 或手动建 Release。
 
 - **一次一发**：一个 PR / 一次提交只新增一个版本节。
-- **不要手动打 tag**：手动 `git push` 的 `v*` tag 不会再触发发版（发版逻辑已内聚进 CHANGELOG 推送这一个 job）。
+- **不要手动打 tag**：手动 `git push` 的 `v*` tag 不会再触发发版（发版只由 CI 完成事件触发）。
+- **顺序不可颠倒**：Release 不再由 push 直接触发；CI 未跑完/未通过时不会有 Release。本地一键脚本 `pwsh scripts/release.ps1` 会先等 CI 绿、再等 Release。
 - **发版门禁**：发版前跑 Layer 0 静态检查，失败则中止发版。
 - **预演（dry-run）**：仓库 `Actions → Release → Run workflow`，勾 `dry_run`，只打印将发版本号、不真正发版。
 - **已发版后补说明**：改同名 CHANGELOG 节**不会**回更 Release body，请直接到 GitHub Releases 页手动编辑。

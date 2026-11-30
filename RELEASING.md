@@ -39,7 +39,8 @@ pwsh scripts/release.ps1        # 推 master + 轮询 workflow 到出 URL
 |---|---|---|
 | ① 前置 | 干净工作树 / 版本 / Layer0 / 卫生闸 | 直接修，**什么都没有发生** |
 | ② push | 推 `HEAD:master` | 网络层问题；先 `git ls-remote` 核对 |
-| ③ CI | `release.yml` 打 tag + 建 Release | 已推上去；修完重跑，**不要手动 `git tag`**（tag 已存在会让 workflow exit 128） |
+| ②.5 CI | `ci.yml` 自动跑（push 触发） | 红了就修，**Release 不会被触发**（workflow_run 只在 CI success 后启动） |
+| ③ Release | `release.yml` 由 CI 完成事件触发，打 tag + 建 Release | 已推上去；修完重跑，**不要手动 `git tag`**（tag 已存在会让 workflow exit 128） |
 | ④ 交叉验证 | 远端 master 含本地 HEAD / Release 在位 / 附件齐 | 只读，可重跑 |
 
 **顺序不能换**：版本号与发布说明必须在 push 之前定稿——tag 与 Release 发出去就改不回来。
