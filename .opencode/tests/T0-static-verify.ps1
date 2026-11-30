@@ -379,7 +379,7 @@ foreach ($n in @('旗舰·融合','中级·融合','融合·保底')) {
 }
 Check "旗舰·质检 证书含 unknown 逃生口" ($qaRaw -match 'unknown')
 Write-Host "`n=== verify-first 强制委派 ===" -ForegroundColor Yellow
-Check "门童 必须派工具人（禁止让用户跑）" ($routerRaw2 -match '必须\*\*派 @工具人' -and $routerRaw2 -match '禁止\*\*让用户在终端跑')
+Check "门童 优先派工具人 + 无法委派须记 blockers" ($routerRaw2 -match '优先\*\*派 @工具人' -and $routerRaw2 -match 'failure_type=permission')
 Check "门童 exit=denied → blockers" ($routerRaw2 -match 'exit=denied')
 
 Check "旗舰·质检 不再自评（无置信度评分/无通过-打回一句话判定）" ((-not ( -match '置信度评分')) -and (-not ( -match '输出: 通过 / 有条件通过')))
