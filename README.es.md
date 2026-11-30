@@ -239,7 +239,7 @@ El conserje-enrutador ahora detecta automáticamente el tipo de tarea basado en 
 
 **Capa de opiniones** (Qwen / Kimi / Flash) — planes desde diferentes perspectivas. Tres opiniones forman naturalmente una estructura de "consenso + divergencia".
 
-**Capa de fusión** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro de respaldo) — mantener el consenso, tomar lo mejor en la divergencia, con respaldo a DeepSeek V4 Pro si la fusión falla. La fusión insignia ahora funciona en **Kimi K3.1 Pro** (2.8T parámetros, 1M contexto, modelo de frontera de primer nivel) — llevando el techo de calidad de MoA a la vanguardia.
+**Capa de fusión** (Kimi K3.1 Pro / DeepSeek V4.1 / Flash lead / DeepSeek V4 Pro de respaldo) — mantener el consenso, tomar lo mejor en la divergencia, con respaldo a DeepSeek V4 Pro si la fusión falla. La fusión insignia ahora funciona en **Kimi K3.1 Pro** (2.8T parámetros, 1M contexto, modelo de frontera de primer nivel) — llevando el techo de calidad de MoA a la vanguardia.
 
 > ⚠️ Las proporciones de volumen de llamadas a continuación (~80% / ~18% / ~2%) son **objetivos de diseño**, no estadísticas medidas. Las proporciones reales varían según la complejidad de la tarea.
 
@@ -273,7 +273,7 @@ conserje-enrutador (门童, Flash)
  │   medio-ing      (中级·工程, Kimi K3.1 Pro ) vista de ingeniería
  │   medio-creativo (中级·创意, Qwen3.7 Plus) vista creativa
  │   medio-coder    (中级·码农, Flash     ) vista pragmática
- │   medio-fusión     (中级·融合, Kimi K2.7 Code) fusionar tres planes [max_tokens: 16384]
+ │   medio-fusión     (中级·融合, DeepSeek V4.1 Flash) fusionar tres planes [max_tokens: 16384]
  │
  ├── Capa de opinión insignia ─────────────────────────────────────────────
  │   insignia-arquitectura (旗舰·架构, Qwen3.8 Max ) arquitectura de alto nivel

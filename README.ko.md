@@ -238,7 +238,7 @@ rm -rf your-project/.moa/
 
 **의견 계층** (Qwen / Kimi / Flash) — 다양한 관점에서의 계획. 세 가지 의견이 자연스럽게 "합의 + 분기" 구조를 형성합니다.
 
-**융합 계층** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro 백업) — 합의를 유지하고 분기에서 최선을 선택하며, 융합 실패 시 DeepSeek V4 Pro로 백업합니다. 플래그십 융합은 현재 **Kimi K3.1 Pro** (2.8T 파라미터, 1M 컨텍스트, 최상급 프론티어 모델)에서 실행되고 있으며, MoA의 품질 한계를 선두로 끌어올리고 있습니다.
+**융합 계층** (Kimi K3.1 Pro / DeepSeek V4.1 / Flash lead / DeepSeek V4 Pro 백업) — 합의를 유지하고 분기에서 최선을 선택하며, 융합 실패 시 DeepSeek V4 Pro로 백업합니다. 플래그십 융합은 현재 **Kimi K3.1 Pro** (2.8T 파라미터, 1M 컨텍스트, 최상급 프론티어 모델)에서 실행되고 있으며, MoA의 품질 한계를 선두로 끌어올리고 있습니다.
 
 > ⚠️ 아래의 호출-볼륨 비율 (~80% / ~18% / ~2%)는 **설계 목표**이며, 측정된 통계가 아닙니다. 실제 비율은 작업 복잡성에 따라 다릅니다.
 
@@ -270,7 +270,7 @@ concierge-router (门童, Flash)
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) 엔지니어링 관점
  │   mid-creative (中级·创意, Qwen3.7 Plus) 창의적 관점
  │   mid-coder    (中级·码农, Flash     ) 실용적 관점
- │   mid-fuse     (中级·融合, Kimi K2.7 Code) 세 가지 계획 융합 [max_tokens: 16384]
+ │   mid-fuse     (中级·融合, DeepSeek V4.1 Flash) 세 가지 계획 융합 [max_tokens: 16384]
  │
  ├── 플래그십 의견 계층 ─────────────────────────────────────────────
  │   flag-arch (旗舰·架构, Qwen3.8 Max ) 최상위 아키텍처

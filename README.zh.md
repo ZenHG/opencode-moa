@@ -235,7 +235,7 @@ rm -rf your-project/.moa/
 
 **意见层**（Qwen / Kimi / Flash 三系）—— 从不同视角出方案。三份意见天然形成"共识 + 分歧"结构。
 
-**融合层**（Kimi K3.1 Pro / Kimi K2.7 / Flash 总工 / DeepSeek V4 Pro 保底）—— 识别共识直接保留，分歧取长补短，融合失败时回退到 DeepSeek V4 Pro。只用在刀刃上。旗舰融合现已运行在 **Kimi K3.1 Pro**（2.8T 参数、1M 上下文的顶级前沿模型）上，把 MoA 的质量天花板推到第一梯队最前。
+**融合层**（Kimi K3.1 Pro / DeepSeek V4.1 / Flash 总工 / DeepSeek V4 Pro 保底）—— 识别共识直接保留，分歧取长补短，融合失败时回退到 DeepSeek V4 Pro。只用在刀刃上。旗舰融合现已运行在 **Kimi K3.1 Pro**（2.8T 参数、1M 上下文的顶级前沿模型）上，把 MoA 的质量天花板推到第一梯队最前。
 
 > ⚠️ 以下调用量占比（~80% / ~18% / ~2%）为**设计值**，非实测统计。实际占比因任务复杂度而异。
 
@@ -269,7 +269,7 @@ rm -rf your-project/.moa/
  │   中级·工程 / mid-eng    (Kimi K3.1 Pro)   工程视角方案
  │   中级·创意 / mid-creative    (Qwen3.7 Plus) 创意视角方案
  │   中级·码农 / mid-coder    (Flash)        实战视角方案
-  │   中级·融合 / mid-fuse    (Kimi K2.7 Code) 三份方案取长补短 [max_tokens: 16384]
+  │   中级·融合 / mid-fuse    (DeepSeek V4.1 Flash) 三份方案取长补短 [max_tokens: 16384]
  │
  ├── 旗舰意见层 ──────────────────────────────────
  │   旗舰·架构 / flag-arch    (Qwen3.8 Max)   顶层架构设计

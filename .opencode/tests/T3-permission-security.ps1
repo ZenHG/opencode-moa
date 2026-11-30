@@ -1,7 +1,7 @@
 # T3-permission-security.ps1 — 权限安全语义级回归测试 (0 token)
-# 用 opencode Wildcard 语义 (Test-CmdPattern) 验证 bash 规则的实际匹配行为，
+# 用 opencode V2 权限语义 (Test-CmdPattern) 验证 shell 规则的实际匹配行为，
 # 覆盖 T0 字符串断言做不到的形态: 命令+参数组合、`cmd *` 尾部特判、平台命令别名。
-# 断言基线 = 白名单单源全局版 (opencode.json 全局 bash 段):
+# 断言基线 = 白名单单源全局版 (opencode.json 全局 permissions 数组, action=shell):
 #   16 allow (git status/diff/log、grep/rg/Select-String、ls/Get-ChildItem、Get-Content、
 #             cd、npm run、pwsh .opencode/tests/*、*$env:TEMP*/*$env:TMP*/*/tmp/*) + 5 ask (rm/del/Remove-Item/rd/rmdir, 删除前询问用户)
 #   + "*": "ask" 兜底; 执行层 frontmatter 无 bash 段。
@@ -32,15 +32,16 @@ function Test-CmdPattern([string]$pattern, [string]$cmd) {
 }
 
 $config = Get-Content $configPath -Raw -Encoding utf8 | ConvertFrom-Json
-$bashRules = @()
-foreach ($p in $config.permission.bash.PSObject.Properties) {
-    $bashRules += [pscustomobject]@{ Pattern = $p.Name; Action = $p.Value }
+# V2：权限是有序数组，取 action=shell 的规则；最后匹配生效，无匹配 = ask 兜底
+$shellRules = @()
+foreach ($r in $config.permissions) {
+    if ($r.action -eq 'shell') { $shellRules += [pscustomobject]@{ Pattern = $r.resource; Action = $r.effect } }
 }
 
 # 最后一条匹配规则生效 (同 opencode evaluate 的 findLast); 无匹配返回 $null = ask 兜底
 function Action-For([string]$cmd) {
     $hit = $null
-    foreach ($r in $bashRules) {
+    foreach ($r in $shellRules) {
         if (Test-CmdPattern $r.Pattern $cmd) { $hit = $r.Action }
     }
     return $hit
@@ -82,9 +83,9 @@ foreach ($cmd in @("cat .env", "cat config.env", "cat > file.txt")) {
     Check "不 allow '$cmd'" ((Action-For $cmd) -ne "allow")
 }
 
-Write-Host "`n=== A6: 未知命令回落 ask (兜底 `"*`" 存在) ===" -ForegroundColor Yellow
-$fallback = $bashRules | Where-Object { $_.Pattern -eq "*" -and $_.Action -eq "ask" }
-Check '全局 bash "*": "ask" 兜底存在' ($null -ne $fallback)
+Write-Host "`n=== A6: 未知命令回落 ask (兜底 shell `*` 存在) ===" -ForegroundColor Yellow
+$fallback = $shellRules | Where-Object { $_.Pattern -eq "*" -and $_.Action -eq "ask" }
+Check '全局 shell "*": ask 兜底存在' ($null -ne $fallback)
 foreach ($cmd in @("curl -s https://x", "python script.py", "powershell -c x", "terraform apply", "winget install x")) {
     Check "未知命令 '$cmd' → ask" ((Action-For $cmd) -eq "ask")
 }

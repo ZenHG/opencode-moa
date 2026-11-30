@@ -518,28 +518,8 @@ if [ -z "$HAS_GO" ]; then
         printf "  Go API Key: "
         read API_KEY
         if [ -n "$API_KEY" ]; then
-            jq --arg key "$API_KEY" '.provider["opencode-go"] = {
-                "npm": "@ai-sdk/openai-compatible",
-                "name": "OpenCode Go (MoA)",
-                "options": {
-                    "baseURL": "https://opencode.ai/zen/go/v1",
-                    "apiKey": $key
-                },
-                "models": {
-                    "deepseek-v4-flash": {"name": "deepseek-v4-flash"},
-                    "mimo-v2.5": {"name": "mimo-v2.5"},
-                    "mimo-v2.5-pro": {"name": "mimo-v2.5-pro"},
-                    "minimax-m3": {"name": "minimax-m3"},
-                    "glm-5.2": {"name": "glm-5.2"},
-                    "qwen3.7-max": {"name": "qwen3.7-max"},
-                    "qwen3.7-plus": {"name": "qwen3.7-plus"},
-                    "kimi-k2.7-code": {"name": "kimi-k2.7-code"},
-                    "deepseek-v4-pro": {"name": "deepseek-v4-pro"},
-                    "kimi-k2.6": {"name": "kimi-k2.6"},
-                    "kimi-k3": {"name": "kimi-k3"}
-                }
-            } | .model = "opencode-go/deepseek-v4-flash"' "$OPENCODE_JSON" > "${OPENCODE_JSON}.tmp" && mv "${OPENCODE_JSON}.tmp" "$OPENCODE_JSON"
-            ok "opencode-go provider 已配置"
+            jq --arg key "$API_KEY" '.providers["opencode-go"].settings = { "baseURL": "https://opencode.ai/zen/go/v1", "apiKey": $key }' "$OPENCODE_JSON" > "${OPENCODE_JSON}.tmp" && mv "${OPENCODE_JSON}.tmp" "$OPENCODE_JSON"
+            ok "opencode-go 凭据已配置"
         else
             echo "  ⚠ 跳过交互输入，生成占位符文件。" 
             gen_placeholder

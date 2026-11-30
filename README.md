@@ -111,7 +111,7 @@ cp -r ../opencode-moa/longloop/ .
 
 ### Customize any model
 
-MoA is a **generic template** — every agent's model is just an ID you can change. Each agent file starts with `model: opencode-go/<model-id>`. Swap a model by editing that one line in `.opencode/agents/<agent>.md` (e.g. `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4-flash`). No reinstall needed.
+MoA is a **generic template** — every agent's model is just an ID you can change. Each agent file starts with `model: opencode-go/<model-id>`. Swap a model by editing that one line in `.opencode/agents/<agent>.md` (e.g. `opencode-go/kimi-k3.1-pro`, `opencode-go/deepseek-v4.1-flash`). No reinstall needed.
 
 ### How to tell deployment succeeded?
 
@@ -174,7 +174,7 @@ rm -rf your-project/.moa/
 
 - **Tool layer** (Flash + MiMo-V2.6 + Qwen3.7 Plus) — read code, search files, screenshot to text. Cheap and fast, call freely.
 - **Opinion layer** (Qwen / Kimi / Flash) — plans from different perspectives; three opinions naturally form "consensus + divergence".
-- **Fusion layer** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro fallback) — keep consensus, take the best on divergence. The flagship fuse runs on **Kimi K3.1 Pro** (2.8T params, 1M context) — MoA's quality ceiling is at the front of the pack.
+- **Fusion layer** (Kimi K3.1 Pro / DeepSeek V4.1 / Flash lead / DeepSeek V4 Pro fallback) — keep consensus, take the best on divergence. The flagship fuse runs on **Kimi K3.1 Pro** (2.8T params, 1M context) — MoA's quality ceiling is at the front of the pack.
 
 > ⚠️ The call-volume ratios (~80% / ~18% / ~2%) are **design targets**, not measured statistics. Actual ratios vary by task complexity.
 
@@ -200,7 +200,7 @@ concierge-router (门童, Flash)
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) engineering view
  │   mid-creative (中级·创意, Qwen3.7 Plus) creative view
  │   mid-coder    (中级·码农, Flash     ) pragmatic view
- │   mid-fuse     (中级·融合, Kimi K2.7 Code) fuse three plans [max_tokens: 16384]
+ │   mid-fuse     (中级·融合, DeepSeek V4.1 Flash) fuse three plans [max_tokens: 16384]
  │
  ├── Flagship opinion layer ─────────────────────────────────────────────
  │   flag-arch (旗舰·架构, Qwen3.8 Max ) top-level architecture

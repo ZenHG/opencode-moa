@@ -236,7 +236,7 @@ Der Concierge-Router erkennt jetzt automatisch den Aufgabentyp basierend auf der
 
 **Meinungs-Ebene** (Qwen / Kimi / Flash) — Pläne aus verschiedenen Perspektiven. Drei Meinungen bilden natürlich eine Struktur von "Konsens + Divergenz".
 
-**Fusions-Ebene** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro Fallback) — Konsens bewahren, das Beste bei Divergenz wählen, mit Fallback auf DeepSeek V4 Pro, wenn die Fusion fehlschlägt. Die Flagship-Fusion läuft jetzt auf **Kimi K3.1 Pro** (2.8T Parameter, 1M Kontext, Top-Tier Frontier-Modell) — hebt die Qualitätsgrenze von MoA an die Spitze.
+**Fusions-Ebene** (Kimi K3.1 Pro / DeepSeek V4.1 / Flash lead / DeepSeek V4 Pro Fallback) — Konsens bewahren, das Beste bei Divergenz wählen, mit Fallback auf DeepSeek V4 Pro, wenn die Fusion fehlschlägt. Die Flagship-Fusion läuft jetzt auf **Kimi K3.1 Pro** (2.8T Parameter, 1M Kontext, Top-Tier Frontier-Modell) — hebt die Qualitätsgrenze von MoA an die Spitze.
 
 > ⚠️ Die Aufrufvolumenverhältnisse unten (~80% / ~18% / ~2%) sind **Entwurfsziele**, keine gemessenen Statistiken. Tatsächliche Verhältnisse variieren je nach Aufgabenkomplexität.
 
@@ -270,7 +270,7 @@ concierge-router (门童, Flash)
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) ingenieurtechnische Sicht
  │   mid-creative (中级·创意, Qwen3.7 Plus) kreative Sicht
  │   mid-coder    (中级·码农, Flash     ) pragmatische Sicht
- │   mid-fuse     (中级·融合, Kimi K2.7 Code) fusioniere drei Pläne [max_tokens: 16384]
+ │   mid-fuse     (中级·融合, DeepSeek V4.1 Flash) fusioniere drei Pläne [max_tokens: 16384]
  │
  ├── Flagship Meinungs-Ebene ─────────────────────────────────────────────
  │   flag-arch (旗舰·架构, Qwen3.8 Max ) Architektur auf höchster Ebene

@@ -239,7 +239,7 @@ Le concierge-routeur détecte désormais automatiquement le type de tâche en fo
 
 **Couche d'opinion** (Qwen / Kimi / Flash) — plans sous différents angles. Trois opinions forment naturellement une structure de "consensus + divergence".
 
-**Couche de fusion** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro en secours) — maintenir le consensus, prendre le meilleur en cas de divergence, avec un retour à DeepSeek V4 Pro si la fusion échoue. La fusion phare fonctionne désormais sur **Kimi K3.1 Pro** (2,8T de paramètres, 1M de contexte, modèle de pointe) — poussant le plafond de qualité de MoA à l'avant du peloton.
+**Couche de fusion** (Kimi K3.1 Pro / DeepSeek V4.1 / Flash lead / DeepSeek V4 Pro en secours) — maintenir le consensus, prendre le meilleur en cas de divergence, avec un retour à DeepSeek V4 Pro si la fusion échoue. La fusion phare fonctionne désormais sur **Kimi K3.1 Pro** (2,8T de paramètres, 1M de contexte, modèle de pointe) — poussant le plafond de qualité de MoA à l'avant du peloton.
 
 > ⚠️ Les ratios de volume d'appels ci-dessous (~80% / ~18% / ~2%) sont **des cibles de conception**, pas des statistiques mesurées. Les ratios réels varient selon la complexité des tâches.
 
@@ -272,7 +272,7 @@ concierge-routeur (门童, Flash)
  │   mid-eng      (中级·工程, Kimi K3.1 Pro ) vue d'ingénierie
  │   mid-creative (中级·创意, Qwen3.7 Plus) vue créative
  │   mid-coder    (中级·码农, Flash     ) vue pragmatique
- │   mid-fuse     (中级·融合, Kimi K2.7 Code) fusionner trois plans [max_tokens : 16384]
+ │   mid-fuse     (中级·融合, DeepSeek V4.1 Flash) fusionner trois plans [max_tokens : 16384]
  │
  ├── Couche d'opinion phare ─────────────────────────────────────────────
  │   flag-arch (旗舰·架构, Qwen3.8 Max ) architecture de haut niveau

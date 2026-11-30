@@ -47,7 +47,7 @@ $expectedModels = @{
     "中级·工程"  = "kimi-k3.1-pro#high"
     "中级·创意"  = "qwen3.7-plus#t0.5"
     "中级·码农"  = "deepseek-v4.1-flash#t0.3-high"
-    "中级·融合"  = "kimi-k2.7-code#default"
+    "中级·融合"  = "deepseek-v4.1-flash#t0.3-high"
     "旗舰·架构"  = "qwen3.8-max#t0.4-xhigh"
     "旗舰·规划"  = "deepseek-v4.1-flash#t0.4-max"
     "旗舰·工程"  = "deepseek-v4.1-flash#t0.5-max"
@@ -245,6 +245,49 @@ if (Test-Path $installSh) {
     Check "install.sh filters permissions by resource" ($ic -match '\.permissions \|= map\(select\(\.resource as \$r' -and $ic -match 'index\(\$r\)\) == null')
     Check "install.sh embeds V2 config (no V1 keys)" ($ic -match '"permissions": \[' -and $ic -notmatch '"permission": \{')
 }
+
+Write-Host "`n=== Go catalog snapshot & model/variant consistency ===" -ForegroundColor Yellow
+$catalogPath = Join-Path $base ".opencode/tests/go-catalog.json"
+if (Test-Path $catalogPath) {
+    $cat = Get-Content $catalogPath -Raw -Encoding utf8 | ConvertFrom-Json
+    $catModels = @($cat.models.PSObject.Properties)
+    Check "catalog exists with models ($($catModels.Count))" ($catModels.Count -gt 0)
+    Check "catalog fetched date present" ($null -ne $cat.fetched)
+    $usedModels = @($expectedModels.Values | ForEach-Object { ($_ -split '#')[0] -replace '^opencode-go/', '' } | Sort-Object -Unique)
+    $declared = @($oc.providers.'opencode-go'.models.PSObject.Properties.Name)
+    $onlyDecl = @($declared | Where-Object { $usedModels -notcontains $_ })
+    $onlyUsed = @($usedModels | Where-Object { $declared -notcontains $_ })
+    Check "declared models == in-use models (extra: $($onlyDecl -join ',') / missing: $($onlyUsed -join ','))" ($onlyDecl.Count -eq 0 -and $onlyUsed.Count -eq 0)
+    $limitBad = @()
+    foreach ($m in $declared) {
+        $cm = $cat.models.$m
+        $dm = $oc.providers.'opencode-go'.models.$m
+        if (-not $cm) { $limitBad += "$m(not-in-catalog)"; continue }
+        if ($cm.limit.context -ne $dm.limit.context -or $cm.limit.output -ne $dm.limit.output) { $limitBad += "$m(limit)" }
+        if ([bool]$cm.temperature -ne [bool]$dm.capabilities.temperature) { $limitBad += "$m(temperature)" }
+    }
+    Check "declared limit/capabilities match catalog (bad: $($limitBad -join ','))" ($limitBad.Count -eq 0)
+    $missingInCat = @($usedModels | Where-Object { -not $cat.models.$_ })
+    Check "all in-use models exist in catalog (missing: $($missingInCat -join ','))" ($missingInCat.Count -eq 0)
+} else {
+    Check "go-catalog.json exists" $false
+}
+
+Write-Host "`n=== dead model ids must not appear (V2 catalog) ===" -ForegroundColor Yellow
+$deadIds = @('deepseek-v4-flash', 'kimi-k2.6', 'mimo-v2.5', 'mimo-v2.5-pro', 'qwen3.7-max')
+$scanRoots = @((Join-Path $base '.opencode'), (Join-Path $base 'scripts'), (Join-Path $base 'longloop'), (Join-Path $base 'install.ps1'), (Join-Path $base 'install.sh'), (Join-Path $base 'README.md'))
+$hits = @()
+foreach ($f in (Get-ChildItem -Path (Join-Path $base '.opencode') -Recurse -File -Include *.md, *.ps1, *.json | Where-Object { $_.FullName -notmatch '\\tests\\(go-catalog\.json|T0-static-verify\.ps1)$' })) {
+    $t = Get-Content $f.FullName -Raw -Encoding utf8
+    foreach ($d in $deadIds) {
+        if ($t -cmatch [regex]::Escape($d)) { $hits += "$($f.Name):$d" }
+    }
+}
+foreach ($f in @('install.ps1','install.sh','README.md')) {
+    $t = Get-Content (Join-Path $base $f) -Raw -Encoding utf8
+    foreach ($d in $deadIds) { if ($t -cmatch [regex]::Escape($d)) { $hits += "$f`:$d" } }
+}
+Check "no dead model ids in agents/tests/install/README (hits: $($hits -join ', '))" ($hits.Count -eq 0)
 
 Write-Host "`n=== README core-fact anchor ===" -ForegroundColor Yellow
 $readmeEn = Join-Path $base "README.md"

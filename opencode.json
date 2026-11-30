@@ -306,14 +306,7 @@
             { "id": "t0.3-max", "settings": { "temperature": 0.3, "reasoningEffort": "max" } }
           ]
         },
-        "kimi-k2.7-code": {
-          "name": "Kimi K2.7 Code",
-          "limit": { "context": 262144, "output": 262144 },
-          "capabilities": { "tools": false, "input": ["text", "image"], "output": ["text"], "temperature": false },
-          "variants": [
-            { "id": "default", "settings": {} }
-          ]
-        },
+
         "kimi-k3.1-pro": {
           "name": "Kimi K3.1 Pro",
           "limit": { "context": 1048576, "output": 1048576 },
