@@ -163,6 +163,14 @@ Check "long-loop 含 verify-first 与失败不升级" ($loopRaw -match '验证�
 $runAllRaw = Get-Content (Join-Path $base '.opencode/tests/run-all.ps1') -Raw -Encoding utf8
 Check "run-all 退出码反映 Layer0" ($runAllRaw -match 'exit \$l0')
 
+Write-Host "`n=== 证据根规则（残差提取）===" -ForegroundColor Yellow
+$residRaw = Get-Content (Join-Path $agentDir "残差提取.md") -Raw -Encoding utf8
+Check "残差提取 去重键 = kind+ref" ($residRaw -match 'kind\+ref')
+Check "残差提取 按根计不按票" ($residRaw -match '按根去重，非按票')
+Check "残差提取 引用不可解析 → unverifiable" ($residRaw -match 'parsed=false' -and $residRaw -match 'unverifiable')
+Check "残差提取 冲突不消解 resolved:false" ($residRaw -match 'resolved: false')
+Check "残差提取 输出节 = ---断言与证据根---" ($residRaw -match '---断言与证据根---')
+
 
 Write-Host "`n=== Install script consistency ===" -ForegroundColor Yellow
 $installPs1 = Join-Path $base "install.ps1"
