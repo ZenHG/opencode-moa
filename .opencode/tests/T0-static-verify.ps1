@@ -368,9 +368,6 @@ if (Test-Path $readmeZh) {
     Check "README.zh.md asserts 21 个 agent / 5 个命令 / 3 个技能" ($zh -match "21 个 agent · 5 个命令 · 3 个技能")
 } else { Check "README.zh.md exists" $false }
 
-Write-Host "`n==============================" -ForegroundColor Yellow
-Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
-Write-Host "==============================`n" -ForegroundColor Yellow
 
 Write-Host "`n=== 收敛验收口径（§5 声明项）===" -ForegroundColor Yellow
 Check "门童 冲突双向（可解析根才开）" ($routerRaw2 -match '两侧 evidence_root 均可解析' -and $routerRaw2 -match '全部条目至少一侧根不可解析 → 不开')
@@ -402,8 +399,20 @@ Check "质检不再有 85/60 分数阈值" (-not ($qaRaw -match '≥ 85'))
 Check "matrix 不再列已删的 置信度评估" ((Get-Content (Join-Path $base '.opencode/tests/agent-protocol-matrix.json') -Raw) -notmatch '置信度评估')
 Check "long-loop 识别额度/认证失败并停轮" ((Get-Content (Join-Path $base 'longloop/long-loop.ps1') -Raw) -match 'quota/auth')
 $t0Path = $PSCommandPath
-$exitLine = (Get-Content $t0Path | Select-String -Pattern '^exit \(\$fail -gt 0\)$' | Select-Object -Last 1).LineNumber
+$exitLines = @(Get-Content $t0Path | Select-String -Pattern '^exit \(\$fail -gt 0\)$').LineNumber
+$exitLine = $exitLines[-1]
 $lastCheck = (Get-Content $t0Path | Select-String -Pattern '^Check ' | Select-Object -Last 1).LineNumber
-Check "T0 断言在 exit 之前（无死码）" ($exitLine -gt $lastCheck)
+Check "T0 exit 唯一且在最后（无死码）" ($exitLines.Count -eq 1 -and $exitLine -gt $lastCheck)
+
+Write-Host "`n=== execute 缺口封堵（Code Mode 绕行）" -ForegroundColor Yellow
+foreach ($n in @('门童','中级·融合','旗舰·融合','前端·总工','融合·保底','残差提取','旗舰·质检')) {
+    $r = Get-Content (Join-Path $agentDir "$n.md") -Raw -Encoding utf8
+    Check "$n execute=deny（防 Code Mode 绕过 read/shell deny）" ($r -match 'action: execute')
+}
+Check "门童 trials 口径（交互 3 / 无人值守 1+复验）" ($routerRaw2 -match 'trials=3' -and $routerRaw2 -match 'trials=1 \+ 一次复验')
+
+Write-Host "`n==============================" -ForegroundColor Yellow
+Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
+Write-Host "==============================`n" -ForegroundColor Yellow
 
 exit ($fail -gt 0)
