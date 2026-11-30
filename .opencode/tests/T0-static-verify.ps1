@@ -182,7 +182,6 @@ foreach ($n in @('旗舰·融合','中级·融合','融合·保底')) {
 $flagshipFuse = Get-Content (Join-Path $agentDir "旗舰·融合.md") -Raw -Encoding utf8
 Check "旗舰·融合 读出须引用证据根、禁引票数" ($flagshipFuse -match '引用证据根 id' -and $flagshipFuse -match '禁止引用票数')
 
-
 Write-Host "`n=== Install script consistency ===" -ForegroundColor Yellow
 $installPs1 = Join-Path $base "install.ps1"
 $installSh = Join-Path $base "install.sh"
@@ -368,7 +367,6 @@ if (Test-Path $readmeZh) {
     Check "README.zh.md asserts 21 个 agent / 5 个命令 / 3 个技能" ($zh -match "21 个 agent · 5 个命令 · 3 个技能")
 } else { Check "README.zh.md exists" $false }
 
-
 Write-Host "`n=== 收敛验收口径（§5 声明项）===" -ForegroundColor Yellow
 Check "门童 冲突双向（可解析根才开）" ($routerRaw2 -match '两侧 evidence_root 均可解析' -and $routerRaw2 -match '全部条目至少一侧根不可解析 → 不开')
 Check "门童 失败归因 unverifiable/unknown" ($routerRaw2 -match 'unverifiable' -and $routerRaw2 -match 'unknown')
@@ -383,9 +381,6 @@ Check "门童 优先派工具人 + 无法委派须记 blockers" ($routerRaw2 -ma
 Check "门童 exit=denied → blockers" ($routerRaw2 -match 'exit=denied')
 
 Check "旗舰·质检 不再自评（无置信度评分/无通过-打回一句话判定）" ((-not ($qaRaw -match '置信度评分')) -and (-not ($qaRaw -match '输出: 通过 / 有条件通过')))
-
-
-
 
 Write-Host "`n=== 查缺补漏回归（2026-11-30 三路审查）===" -ForegroundColor Yellow
 $srvRaw = Get-Content (Join-Path $base 'longloop/server.js') -Raw -Encoding utf8
@@ -410,11 +405,6 @@ foreach ($n in @('门童','中级·融合','旗舰·融合','前端·总工','�
     Check "$n execute=deny（防 Code Mode 绕过 read/shell deny）" ($r -match 'action: execute')
 }
 Check "门童 trials 口径（交互 3 / 无人值守 1+复验）" ($routerRaw2 -match 'trials=3' -and $routerRaw2 -match 'trials=1 \+ 一次复验')
-
-Write-Host "`n==============================" -ForegroundColor Yellow
-Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
-Write-Host "==============================`n" -ForegroundColor Yellow
-
 
 Write-Host "`n=== 开源卫生（公开面纪律）===" -ForegroundColor Yellow
 $t0Path = $PSCommandPath
