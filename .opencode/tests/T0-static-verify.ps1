@@ -39,92 +39,98 @@ Check "moa- commands = 5" ($moaCmds.Count -eq 5)
 Write-Host "`n=== Model assignment ===" -ForegroundColor Yellow
 
 $expectedModels = @{
-    "门童" = "deepseek-v4-flash"
-    "工具人"     = "deepseek-v4-flash"
-    "工具人-mimo" = "mimo-v2.5"
-    "闪电侠"     = "deepseek-v4-flash"
-    "视觉翻译"  = "qwen3.7-plus"
-    "中级·工程"  = "kimi-k2.6"
-    "中级·创意"  = "qwen3.7-plus"
-    "中级·码农"  = "deepseek-v4-flash"
-    "中级·融合"  = "kimi-k2.7-code"
-    "旗舰·架构"  = "qwen3.7-max"
-    "旗舰·规划"  = "deepseek-v4-flash"
-    "旗舰·工程"  = "deepseek-v4-flash"
-    "旗舰·融合"  = "kimi-k3"
-    "旗舰·执行"  = "deepseek-v4-flash"
-    "旗舰·质检"  = "deepseek-v4-pro"
-    "前端·还原"  = "qwen3.7-plus"
-    "前端·逻辑"  = "qwen3.7-plus"
-    "前端·动效"  = "mimo-v2.5-pro"
-    "前端·总工"  = "deepseek-v4-flash"
-    "残差提取"  = "deepseek-v4-flash"
-    "置信度评估" = "deepseek-v4-flash"
-    "融合·保底"  = "deepseek-v4-pro"
+    "门童" = "deepseek-v4.1-flash#t0.1-high"
+    "工具人"     = "deepseek-v4.1-flash#t0.1-high"
+    "工具人-mimo" = "mimo-v2.6-flash#t0.1"
+    "闪电侠"     = "deepseek-v4.1-flash#t0.2-high"
+    "视觉翻译"  = "qwen3.7-plus#t0.2"
+    "中级·工程"  = "kimi-k3.1-pro#high"
+    "中级·创意"  = "qwen3.7-plus#t0.5"
+    "中级·码农"  = "deepseek-v4.1-flash#t0.3-high"
+    "中级·融合"  = "kimi-k2.7-code#default"
+    "旗舰·架构"  = "qwen3.8-max#t0.4-xhigh"
+    "旗舰·规划"  = "deepseek-v4.1-flash#t0.4-max"
+    "旗舰·工程"  = "deepseek-v4.1-flash#t0.5-max"
+    "旗舰·融合"  = "kimi-k3.1-pro#high"
+    "旗舰·执行"  = "deepseek-v4.1-flash#t0.2-max"
+    "旗舰·质检"  = "deepseek-v4-pro#t0.2-max"
+    "前端·还原"  = "qwen3.7-plus#t0.3"
+    "前端·逻辑"  = "qwen3.7-plus#t0.4"
+    "前端·动效"  = "mimo-v2.6-pro#t0.5"
+    "前端·总工"  = "deepseek-v4.1-flash#t0.5-max"
+    "残差提取"  = "deepseek-v4.1-flash#t0.3-high"
+    "置信度评估" = "deepseek-v4.1-flash#t0.2-max"
+    "融合·保底"  = "deepseek-v4-pro#t0.3-max"
 }
 
 foreach ($name in $expectedModels.Keys) {
     $file = Join-Path $agentDir "$name.md"
     if (Test-Path $file) {
         $content = Get-Content $file -Raw -Encoding utf8
-        $hasModel = $content -match "model:\s*opencode-go/$($expectedModels[$name])"
+        $hasModel = $content -match "(?m)^model:\s*opencode-go/$([regex]::Escape($expectedModels[$name]))\s*$"
         Check "$($name) model=$($expectedModels[$name])" $hasModel
     } else {
         Check "$($name) file exists" $false
     }
 }
 
-Write-Host "`n=== reasoningEffort coverage ===" -ForegroundColor Yellow
-$reCount = 0
-foreach ($f in (Get-ChildItem "$agentDir/*.md")) {
-    $c = Get-Content $f.FullName -Raw -Encoding utf8
-    $reCount += ([regex]::Matches($c, "reasoningEffort:")).Count
-}
-Check "reasoningEffort = 22" ($reCount -eq 22)
-
-Write-Host "`n=== reasoningEffort value (must be lowercase gateway enum) ===" -ForegroundColor Yellow
-$validRE = @('low','medium','high','max','xhigh','none','minimal')
-$reBad = 0
-foreach ($f in (Get-ChildItem "$agentDir/*.md")) {
-    $c = Get-Content $f.FullName -Raw -Encoding utf8
-    foreach ($m in [regex]::Matches($c, '(?m)^\s*reasoningEffort:\s*(\S+)\s*$')) {
-        $v = $m.Groups[1].Value.TrimEnd(',')
-        if ($validRE -notcontains $v) { $reBad++ }
+Write-Host "`n=== V1 frontmatter fields removed ===" -ForegroundColor Yellow
+$v1Fields = @('temperature', 'reasoningEffort', 'lsp')
+foreach ($fld in $v1Fields) {
+    $hit = 0
+    foreach ($f in (Get-ChildItem "$agentDir/*.md")) {
+        $c = Get-Content $f.FullName -Raw -Encoding utf8
+        $hit += ([regex]::Matches($c, "(?m)^${fld}:")).Count
     }
+    Check "$fld = 0 (V2 已下沉/移除)" ($hit -eq 0)
 }
-Check "reasoningEffort values all valid lowercase" ($reBad -eq 0)
 
-Write-Host "`n=== task: count ===" -ForegroundColor Yellow
-$taskCount = 0
+Write-Host "`n=== permissions array (V2) ===" -ForegroundColor Yellow
+$permMissing = 0
 foreach ($f in (Get-ChildItem "$agentDir/*.md")) {
     $c = Get-Content $f.FullName -Raw -Encoding utf8
-    $taskCount += ([regex]::Matches($c, "(?m)^\s+task:")).Count
+    $fm = [regex]::Match($c, '(?s)\A---\r?\n(.*?)\r?\n---').Groups[1].Value
+    if ($fm -notmatch '(?m)^permissions:\s*$') { $permMissing++ }
 }
-Check "task: = 22" ($taskCount -eq 22)
+Check "permissions array present in 22 agents" ($permMissing -eq 0)
 
 Write-Host "`n=== Permission groups ===" -ForegroundColor Yellow
+function Get-AgentPerm([string]$name) {
+    $c = Get-Content (Join-Path $agentDir "$name.md") -Raw -Encoding utf8
+    $fm = [regex]::Match($c, '(?s)\A---\r?\n(.*?)\r?\n---').Groups[1].Value
+    $blk = [regex]::Match($fm, '(?ms)^permissions:\s*\r?\n(.*)\z').Groups[1].Value
+    @([regex]::Matches($blk, '(?ms)-\s*action:\s*(\S+).*?resource:\s*(\S+).*?effect:\s*(\S+)') | ForEach-Object {
+        [pscustomobject]@{
+            action   = $_.Groups[1].Value.Trim('"')
+            resource = $_.Groups[2].Value.Trim('"')
+            effect   = $_.Groups[3].Value.Trim('"')
+        }
+    })
+}
 $toolAgents = @("工具人", "工具人-mimo", "视觉翻译")
 foreach ($a in $toolAgents) {
-    $c = Get-Content (Join-Path $agentDir "$a.md") -Raw -Encoding utf8
-    Check "$($a) edit=deny" ($c -match "edit:\s*deny")
-    Check "$($a) bash=deny" ($c -match "bash:\s*deny")
+    $p = Get-AgentPerm $a
+    Check "$($a) edit=deny" (@($p | Where-Object { $_.action -eq 'edit' -and $_.effect -eq 'deny' }).Count -eq 1)
+    Check "$($a) shell=deny" (@($p | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'deny' }).Count -eq 1)
 }
 
 $taskDenyAgents = @("工具人", "工具人-mimo")
 foreach ($a in $taskDenyAgents) {
-    $c = Get-Content (Join-Path $agentDir "$a.md") -Raw -Encoding utf8
-    Check "$($a) task=deny" ($c -match "task:\s*deny")
+    $p = Get-AgentPerm $a
+    Check "$($a) subagent(*)=deny" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1)
 }
 
 $execAgents = @("闪电侠", "旗舰·执行", "前端·还原")
 foreach ($a in $execAgents) {
-    $c = Get-Content (Join-Path $agentDir "$a.md") -Raw -Encoding utf8
-    Check "$($a) edit=allow" ($c -match "edit:\s*allow")
-    Check "$($a) lsp=allow" ($c -match "lsp:\s*allow")
-    Check "$($a) no bash=allow" ($c -notmatch "bash:\s*allow")
-    Check "$($a) no bash block (global single-source)" ($c -notmatch '(?m)^\s*bash:')
-    Check "$($a) task=deny" ($c -match "task:\s*deny")
+    $p = Get-AgentPerm $a
+    Check "$($a) edit=allow" (@($p | Where-Object { $_.action -eq 'edit' -and $_.effect -eq 'allow' }).Count -eq 1)
+    Check "$($a) no shell block (global single-source)" (@($p | Where-Object { $_.action -eq 'shell' }).Count -eq 0)
+    Check "$($a) subagent(*)=deny" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1)
 }
+
+$routerPerm = Get-AgentPerm "门童"
+Check "门童 no subagent deny (must reach 21 agents)" (@($routerPerm | Where-Object { $_.action -eq 'subagent' -and $_.effect -eq 'deny' }).Count -eq 0)
+Check "门童 read=deny" (@($routerPerm | Where-Object { $_.action -eq 'read' -and $_.effect -eq 'deny' }).Count -eq 1)
 
 
 Write-Host "`n=== Install script consistency ===" -ForegroundColor Yellow
@@ -188,21 +194,20 @@ foreach ($a in $isolatedAgents) {
     Check "$a no self-fetch (grep/glob/list/webfetch)" ((& $eff 'grep') -and (& $eff 'glob') -and (& $eff 'list') -and (& $eff 'webfetch'))
 }
 
-Write-Host "`n=== Agent YAML task whitelist (material source contract) ===" -ForegroundColor Yellow
+Write-Host "`n=== Agent permissions contract (material source, V2) ===" -ForegroundColor Yellow
 $opinionTaskAgents = @("中级·工程","中级·创意","中级·码农","旗舰·架构","旗舰·规划","旗舰·工程","前端·逻辑","前端·动效")
 foreach ($a in $opinionTaskAgents) {
-    $yaml = Get-Content (Join-Path $agentDir "$a.md") -Raw -Encoding utf8
-    Check "$a task(工具人)=allow (取证)" ($yaml -match 'task:\s*\r?\n\s*"工具人":\s*allow')
+    $p = Get-AgentPerm $a
+    Check "$a subagent(工具人)=allow (取证)" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '工具人' -and $_.effect -eq 'allow' }).Count -eq 1)
 }
 $fusionInnerAgents = @("中级·融合","旗舰·融合","前端·总工","融合·保底","残差提取","置信度评估")
 foreach ($a in $fusionInnerAgents) {
-    $yaml = Get-Content (Join-Path $agentDir "$a.md") -Raw -Encoding utf8
-    Check "$a task=deny (纯内联)" ($yaml -match 'task:\s*deny')
+    $p = Get-AgentPerm $a
+    Check "$a subagent(*)=deny (纯内联)" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1)
+    Check "$a read=deny (纯内联)" (@($p | Where-Object { $_.action -eq 'read' -and $_.effect -eq 'deny' }).Count -eq 1)
 }
-$qaYaml = Get-Content (Join-Path $agentDir "旗舰·质检.md") -Raw -Encoding utf8
-Check "旗舰·质检 task(工具人)=allow (独立取证)" ($qaYaml -match 'task:\s*\r?\n\s*"工具人":\s*allow')
-$execYaml = Get-Content (Join-Path $agentDir "旗舰·执行.md") -Raw -Encoding utf8
-Check "旗舰·执行 task=deny" ($execYaml -match 'task:\s*deny')
+$qaPerm = Get-AgentPerm "旗舰·质检"
+Check "旗舰·质检 subagent(工具人)=allow (独立取证)" (@($qaPerm | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '工具人' -and $_.effect -eq 'allow' }).Count -eq 1)
 $execPerm = @($oc.agents.'旗舰·执行'.permissions)
 $execDeny = @($execPerm | Where-Object { $_.action -in @('read','shell') -and $_.effect -eq 'deny' })
 Check "旗舰·执行 keeps read/shell (executor)" ($execDeny.Count -eq 0)
@@ -214,9 +219,8 @@ Write-Host "`n=== task whitelist consistency (opencode.json / router / installer
 $taskWhitelist = @($permRules | Where-Object { $_.action -eq 'subagent' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
 Check "task whitelist = 21" ($taskWhitelist.Count -eq 21)
 $routerRaw = Get-Content (Join-Path $agentDir "门童.md") -Raw -Encoding utf8
-$rm = [regex]::Match($routerRaw, '(?s)task:\s*\r?\n(?:\s+["''][^"'']+["'']:\s*deny\r?\n)?(?<body>(?:\s+["''][^"'']+["'']:\s*allow\r?\n)+)')
-$routerList = @([regex]::Matches($rm.Groups['body'].Value, '["'']([^"'']+)["'']:\s*allow') | ForEach-Object { $_.Groups[1].Value })
-Check "router whitelist matches opencode.json" ((Compare-Object $taskWhitelist $routerList).Count -eq 0)
+$routerMissing = @($taskWhitelist | Where-Object { $routerRaw -notmatch [regex]::Escape($_) })
+Check "router body covers all 21 downstream agents (missing: $($routerMissing -join ','))" ($routerMissing.Count -eq 0)
 $router = Get-Content (Join-Path $agentDir "门童.md") -Raw -Encoding utf8
 Check "门童 唯一合法格式 + invalid 映射" ($router -match '唯一合法格式' -and $router -match "unavailable tool 'invalid'")
 foreach ($inst in @((Join-Path $base "install.ps1"), (Join-Path $base "install.sh"))) {
