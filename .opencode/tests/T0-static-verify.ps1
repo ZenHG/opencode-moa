@@ -146,6 +146,8 @@ foreach ($a in $execAgents) {
 $routerPerm = Get-AgentPerm "门童"
 Check "门童 no subagent deny (must reach 21 agents)" (@($routerPerm | Where-Object { $_.action -eq 'subagent' -and $_.effect -eq 'deny' }).Count -eq 0)
 Check "门童 read=deny" (@($routerPerm | Where-Object { $_.action -eq 'read' -and $_.effect -eq 'deny' }).Count -eq 1)
+Check "门童 可跑验证器（pwsh .opencode/tests/*）" (@($routerPerm | Where-Object { $_.action -eq 'shell' -and $_.resource -eq 'pwsh .opencode/tests/*' -and $_.effect -eq 'allow' }).Count -eq 1)
+Check "门童 无宽泛 shell allow" (@($routerPerm | Where-Object { $_.action -eq 'shell' -and $_.resource -eq '*' -and $_.effect -eq 'allow' }).Count -eq 0)
 
 Write-Host "`n=== verify-first 规则（声明项必须有断言）===" -ForegroundColor Yellow
 $routerRaw2 = Get-Content (Join-Path $agentDir "门童.md") -Raw -Encoding utf8
