@@ -34,7 +34,7 @@ A: 不升级、不空转。记 blockers（`failure_type=code`、`wait_reason=int
 ```
 旗舰·融合 (Kimi K3.1 Pro) 失败
   → task(@融合·保底) (DeepSeek V4 Pro) → 输出保底结果
-中级·融合 (Kimi) 失败
+中级·融合 (DeepSeek V4.1 Flash) 失败
   → task(@融合·保底) (DeepSeek V4 Pro) → 输出保底结果
 前端·总工 (DeepSeek V4.1 Flash) 失败
   → task(@融合·保底) (DeepSeek V4 Pro) → 输出保底结果
@@ -145,7 +145,7 @@ Agent 的激活由声明式 `前置条件` 元数据驱动，而非硬编码路�
 意见层 agent 被禁止直接读取文件和调用命令，防止绕过工具层自行获取材料：
 
 - 工具层：可以调用 bash/read（读代码、搜文件）
-- 意见层：`read: deny` + `bash: deny`，只能基于工具层提供的材料出方案
+- 意见层：`read: deny` + `shell: deny`，只能基于工具层提供的材料出方案
 - 融合层：同上，只能基于三份意见融合
 
 > 注：项目未配置 MCP server，此处"权限隔离"指通过 deny 策略阻止 agent 自行取数，而非 MCP 层面的隔离。
@@ -155,7 +155,7 @@ Agent 的激活由声明式 `前置条件` 元数据驱动，而非硬编码路�
 非路由 agent 默认 `task: deny`，防止子 agent 再次调用 task() 造成嵌套递归；例外：意见层与旗舰·质检授权 `task: {工具人: allow}` 做备选取证/独立取证。`subagent_depth: 2` 允许 agent → 工具人 一层深度，工具人自身 `task: deny`，深度 3 不可达，故无递归：
 
 - **第一层（agent 文件头部）**：非路由 agent 默认声明 `task: deny`（12 个）；意见层 8 个 + 旗舰·质检声明 `task: {工具人: allow}` 做取证（备选路径，依赖环境）
-- **第二层（opencode.json）**：`permission.task` 门童可调全部 agent，意见层/质检仅可调工具人；`subagent_depth: 2` 放开 agent → 工具人 一层，阻止更深的嵌套
+- **第二层（opencode.json）**：`permissions` 的 `subagent` 规则：门童可调全部 agent，意见层/质检仅可调工具人；`experimental.subagent_depth: 2` 放开 agent → 工具人 一层，阻止更深的嵌套
 - **第三层（prompt 护栏）**：门童 prompt 末尾追加约束，禁止自身调子 agent 进入新流水线
 
 > 2026-07 发现门童→工具人→工具人三层嵌套后添加的防御。后为支持质检独立取证（明线/暗线复跑），意见层与质检放行一层 `task(@工具人)`；工具人自身拒绝 task，深度 2 即终结。
@@ -187,8 +187,8 @@ OpenCode Go 订阅的价格与额度详情：[opencode.ai/docs/go/](https://open
 | ------------ | --------------------------------------------------------------------------------- |
 | 全局兜底 | 未声明的工具调用 → 弹窗确认                                                                   |
 | Agent 权限隔离   | 每个 agent 只能用允许的工具                                                                 |
-| MCP 权限隔离     | 意见层禁止直接读代码/调命令（read: deny + bash: deny），防止绕过工具层（项目未配置 MCP server，此处指 agent 级工具限制） |
-| MCP 主开关（kill-switch） | `opencode.json` 中 16 个 agent override 块的 `"*_*": "deny"` —— MCP 工具名恒为 `server_tool`（含下划线），无需预知名单即可封禁任意环境下的全部 MCP 工具；模板不附带 MCP server，deny-by-default 安全 |
+| MCP 权限隔离     | 意见层禁止直接读代码/调命令（read: deny + shell: deny），防止绕过工具层（项目未配置 MCP server，此处指 agent 级工具限制） |
+| MCP 主开关（kill-switch） | `opencode.json` 中 15 个 agent override 块的 `"*_*": "deny"` —— MCP 工具名恒为 `server_tool`（含下划线），无需预知名单即可封禁任意环境下的全部 MCP 工具；模板不附带 MCP server，deny-by-default 安全 |
 | task 三级防御     | 非路由 agent 默认拒绝 task（意见层/质检仅可调工具人）→ `subagent_depth: 2` 限深 → prompt 护栏，防嵌套递归 |
 | 降级链          | 工具层失败 → ask 用户 → 等待/跳过/免费模型                                                       |
 | 一键回滚         | 删掉 `.opencode/` 目录即可还原                                                            |
@@ -235,7 +235,7 @@ pwsh .opencode/tests/run-all.ps1
 ### 安装相关
 
 **Q: 我已有 opencode.json，会不会覆盖？**
-A: 不会。安装脚本只合并 MoA 的 `permission`、`agent`、`default_agent` 配置，保留你已有的 `provider`、`model` 等设置。原文件会自动备份为 `.bak.时间戳`。
+A: 不会。安装脚本只合并 MoA 的 `permissions`、`agents`、`experimental`、`default_agent` 配置，保留你已有的 `provider`、`model` 等设置。原文件会自动备份为 `.bak.时间戳`。
 
 **Q: Windows 没有 `cp` 命令怎么办？**
 A: 用 `Copy-Item` 或 `xcopy`：
@@ -262,7 +262,7 @@ A: 见上方「30 秒部署 → 部署成功怎么判断」的三点检查：`op
 A: 确认 `.opencode/agents/工具人.md` 存在且 frontmatter 格式正确；若使用英文命名版本，也可检查 `.opencode/agents/tool-handler.md`。
 
 **Q: 报错 "model not found"？**
-A: 模型 ID 格式应为 `provider/model-id`（如 `opencode-go/kimi-k2.7-code`）。在配置文件（系统级 `~/.config/opencode/opencode.json` 或项目 `opencode.json`）注册对应的 provider，然后在 TUI 内用 `/models` 查看可用模型。
+A: 模型 ID 格式应为 `provider/model-id`（如 `opencode-go/kimi-k3.1-pro#high`）。在配置文件（系统级 `~/.config/opencode/opencode.json` 或项目 `opencode.json`）注册对应的 provider，然后在 TUI 内用 `/models` 查看可用模型。
 
 **Q: 怎么切换回原来的 build/plan agent？**
 A: 按 `Tab` 切换（Win 桌面端亦可用 `Ctrl+.`），或输入 `/build`、`/plan`。MoA 不影响内置 agent。

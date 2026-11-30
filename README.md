@@ -104,7 +104,7 @@ cp -r ../opencode-moa/longloop/ .
 # 1. clone the repo
 # 2. copy the .opencode directory and .moa config into your project
 # 3. manually merge opencode.json (do NOT replace directly!)
-#    merge MoA's permission.task and agent sections in, keep your existing provider and model config
+#    merge MoA's permissions array and gents section in, keep your existing provider and model config
 ```
 
 > ⚠️ **Do not** use `cat >>` to append (corrupts JSON) and **do not** replace directly (loses your API key).
@@ -187,7 +187,7 @@ Opinion and fusion agents use `---section-name---` markers for structured output
 
 ## 21 Agents
 
-> The English name is the logical role; the Chinese in parentheses is the **exact filename** under `.opencode/agents/`. Call visible agents directly with `@` (`@门童`, `@工具人`, `@闪电侠`, `@视觉翻译`); the 18 `[hidden]` agents are orchestrated by 门童 via the Task tool and are not directly @-callable.
+> The English name is the logical role; the Chinese in parentheses is the **exact filename** under `.opencode/agents/`. Call visible agents directly with `@` (`@门童`, `@工具人`, `@闪电侠`, `@视觉翻译`); the 17 `[hidden]` agents are orchestrated by 门童 via the Task tool and are not directly @-callable.
 
 ```
 concierge-router (门童, Flash)

@@ -141,7 +141,7 @@ MoA 是**通用模板**——每个 agent 的模型只是一个可改的 ID。�
 model: opencode-go/<model-id>
 ```
 
-想换模型，直接改 `.opencode/agents/<agent>.md` 里这一行，换成你有权限的任意 `provider/model-id`（如 `opencode-go/kimi-k2.7-code`、`opencode-go/deepseek-v4.1-flash`）即可。无需重装。随意组合——模板不绑定任何模型。
+想换模型，直接改 `.opencode/agents/<agent>.md` 里这一行，换成你有权限的任意 `provider/model-id`（如 `opencode-go/kimi-k3.1-pro`、`opencode-go/deepseek-v4.1-flash#t0.3-high`）即可。无需重装。随意组合——模板不绑定任何模型。
 
 ### 方式三：手动安装
 
@@ -154,7 +154,7 @@ cp -r opencode-moa/.opencode/ your-project/
 cp -r opencode-moa/.moa/ your-project/
 
 # 3. 手动合并 opencode.json（不要直接替换！）
-# 打开 opencode.json，将 MoA 的 permission.task 和 agent 部分合并进去
+# 打开 opencode.json，将 MoA 的 `permissions` 数组与 `agents` 部分合并进去
 # 保留你已有的 provider 和 model 配置
 ```
 
@@ -164,7 +164,7 @@ cp -r opencode-moa/.moa/ your-project/
 
 1. 重启 OpenCode 后，按 `Tab` 循环切换 agent（Win 桌面端亦可用 `Ctrl+.`），看到「门童」
 2. 输入 `@工具人` 能正常响应
-3. 运行验证脚本：`pwsh .opencode/tests/T0-static-verify.ps1`（部署时由手册 Block 5.5 生成），预期全部 PASS（FAIL=0；key 走系统级时 WARN 也算过）
+3. 运行验证脚本：`pwsh .opencode/tests/T0-static-verify.ps1`（随仓库提供），预期全部 PASS（FAIL=0；key 走系统级时 WARN 也算过）
 
 ### 一键回滚
 
@@ -191,7 +191,7 @@ rm -rf your-project/.moa/
 
 **直接 @ 调用（仅可见 agent）：**
 
-可直接 @：`门童`、`工具人`、`闪电侠`、`视觉翻译`；其余 18 个已 `hidden`，由门童经 Task 自动调度，不直接 @。
+可直接 @：`门童`、`工具人`、`闪电侠`、`视觉翻译`；其余 17 个已 `hidden`，由门童经 Task 自动调度，不直接 @。
 
 ```
 @闪电侠 帮我写个 hello world
