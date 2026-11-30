@@ -2,7 +2,7 @@
   "schema": "opencode-moa.tests-manifest",
   "version": 1,
   "updated": "2026-08-04",
-  "note": "验证命令单一事实源（仿 oh-my-cli product.yml/quality-gates.yml）。evidence_regex 为足迹证据行正则唯一来源：server.js（moa_finish 校验）与 verify-evidence-refs.ps1 同源读取，禁止各自另写。",
+  "note": "验证命令单一事实源（仿 oh-my-cli product.yml/quality-gates.yml）。evidence_regex 为足迹证据行正则唯一来源：server.js（moa_finish 校验）与 verify-evidence-refs.ps1 同源读取，禁止各自另写。模型目录快照 .opencode/tests/go-catalog.json 由 scripts/sync-go-catalog.ps1 生成（上游 https://opencode.ai/inference/go/v1/models），layer0 只读校验、不联网。",
   "evidence_regex": "^- 证据：(commit:|smoke:|pr:|run:)\\S+",
   "layer0": [
     { "name": "T0-static-verify", "file": "T0-static-verify.ps1", "zero_token": true },
