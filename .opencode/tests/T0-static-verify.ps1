@@ -242,7 +242,7 @@ $agentBlockCount = @($oc.agents.PSObject.Properties.Name).Count
 Check "agent override blocks = 16" ($agentBlockCount -eq 16)
 $mcpDenyCount = @($permRules | Where-Object { $_.action -eq '*_*' -and $_.effect -eq 'deny' }).Count + @($oc.agents.PSObject.Properties.Value.permissions | Where-Object { $_.action -eq '*_*' -and $_.effect -eq 'deny' }).Count
 Check "MCP deny (*_*) in 16 agent blocks only" ($mcpDenyCount -eq 16)
-$isolatedAgents = @("中级·工程","中级·创意","中级·码农","中级·融合","旗舰·架构","旗舰·规划","旗舰·工程","旗舰·融合","旗舰·质检","前端·逻辑","前端·动效","前端·总工","融合·保底","残差提取","置信度评估")
+$isolatedAgents = @("中级·工程","中级·创意","中级·码农","中级·融合","旗舰·架构","旗舰·规划","旗舰·工程","旗舰·融合","前端·逻辑","前端·动效","前端·总工","融合·保底","残差提取","置信度评估")
 foreach ($a in $isolatedAgents) {
     $p = @($oc.agents.$a.permissions)
     $eff = { param($act) @($p | Where-Object { $_.action -eq $act -and $_.effect -eq 'deny' }).Count -gt 0 }
@@ -265,6 +265,13 @@ foreach ($a in $fusionInnerAgents) {
 }
 $qaPerm = Get-AgentPerm "旗舰·质检"
 Check "旗舰·质检 subagent(工具人)=allow (独立取证)" (@($qaPerm | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '工具人' -and $_.effect -eq 'allow' }).Count -eq 1)
+Check "旗舰·质检 read=allow (能读不能写)" ((@($qaPerm | Where-Object { $_.action -eq 'read' -and $_.effect -eq 'deny' }).Count -eq 0))
+Check "旗舰·质检 edit=deny" (@($qaPerm | Where-Object { $_.action -eq 'edit' -and $_.effect -eq 'deny' }).Count -eq 1)
+Check "旗舰·质检 shell base=deny + 取证 allow" ((@($qaPerm | Where-Object { $_.action -eq 'shell' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1) -and (@($qaPerm | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'allow' }).Count -ge 10))
+$qaRaw = Get-Content (Join-Path $agentDir "旗舰·质检.md") -Raw -Encoding utf8
+Check "旗舰·质检 证书四字段" ($qaRaw -match 'claim:' -and $qaRaw -match 'result:' -and $qaRaw -match 'rerun:' -and $qaRaw -match 'judge:')
+Check "旗舰·质检 P0/P1 双源复现" ($qaRaw -match '双源复现')
+Check "旗舰·质检 禁止自评" ($qaRaw -match '禁止自评')
 $execPerm = @($oc.agents.'旗舰·执行'.permissions)
 $execDeny = @($execPerm | Where-Object { $_.action -in @('read','shell') -and $_.effect -eq 'deny' })
 Check "旗舰·执行 keeps read/shell (executor)" ($execDeny.Count -eq 0)

@@ -183,14 +183,20 @@
     "旗舰·质检": {
       "permissions": [
         { "action": "*_*", "resource": "*", "effect": "deny" },
-        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "*", "effect": "deny" },
-        { "action": "grep", "resource": "*", "effect": "deny" },
-        { "action": "glob", "resource": "*", "effect": "deny" },
-        { "action": "list", "resource": "*", "effect": "deny" },
-        { "action": "webfetch", "resource": "*", "effect": "deny" },
-        { "action": "websearch", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": "*", "effect": "deny" }
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "grep *", "effect": "allow" },
+        { "action": "shell", "resource": "rg *", "effect": "allow" },
+        { "action": "shell", "resource": "Select-String *", "effect": "allow" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "shell", "resource": "Get-ChildItem *", "effect": "allow" },
+        { "action": "shell", "resource": "Get-Content *", "effect": "allow" },
+        { "action": "shell", "resource": "node --check *", "effect": "allow" },
+        { "action": "shell", "resource": "pwsh .opencode/tests/*", "effect": "allow" },
+        { "action": "subagent", "resource": "工具人", "effect": "allow" }
       ]
     },
     "前端·逻辑": {
