@@ -46,6 +46,24 @@ foreach ($rf in $readmes) {
   Check "$rf : 引用 moa-cost(降本卡)" $costOk
 }
 
+# 5. 二进制卫生：PNG 只允许结构性块，出现文本块(tEXt/zTXt/iTXt)判红
+#    ComfyUI 存图会把整条 workflow JSON 塞进 tEXt，可能含本机路径/提示词原文
+$allowedChunks = @('IHDR','IDAT','IEND','PLTE','tRNS','gAMA','cHRM','sRGB','iCCP','pHYs','tIME','bKGD','sBIT','hIST','acTL','fcTL','fdAT','eXIf')
+foreach ($img in (Get-ChildItem (Join-Path $base '.github') -Recurse -File -Include *.png -ErrorAction SilentlyContinue)) {
+  $bytes = [IO.File]::ReadAllBytes($img.FullName)
+  if ($bytes.Length -lt 8 -or $bytes[0] -ne 0x89 -or $bytes[1] -ne 0x50) { continue }  # 非 PNG（可能是 LFS 指针），跳过
+  $pos = 8; $textChunks = @()
+  while ($pos + 8 -le $bytes.Length) {
+    $len = [BitConverter]::ToInt32(($bytes[($pos+3)..($pos)]), 0)
+    $type = [Text.Encoding]::ASCII.GetString($bytes, $pos+4, 4)
+    if ($type -in @('tEXt','zTXt','iTXt')) { $textChunks += $type }
+    if ($type -eq 'IEND') { break }
+    $pos += 8 + $len + 4
+  }
+  $rel = $img.FullName.Substring($base.Length + 1)
+  Check "$rel : 无文本块" ($textChunks.Count -eq 0) " [$($textChunks -join ',')]"
+}
+
 Write-Host "`n==============================" -ForegroundColor Yellow
 Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
 Write-Host "==============================" -ForegroundColor Yellow

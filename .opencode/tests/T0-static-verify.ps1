@@ -415,4 +415,43 @@ Write-Host "`n==============================" -ForegroundColor Yellow
 Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
 Write-Host "==============================`n" -ForegroundColor Yellow
 
+
+Write-Host "`n=== 开源卫生（公开面纪律）===" -ForegroundColor Yellow
+$t0Path = $PSCommandPath
+$repoRoot = Split-Path (Split-Path $scriptDir)
+# 1) 未跟踪且未被忽略 = 0（新文件必须先 git add；否则卫生闸看不见、clone 后 git add -A 会带走）
+$untracked = @(git -C $repoRoot ls-files --others --exclude-standard 2>$null)
+Check "无「未跟踪且未被忽略」文件 (count=$($untracked.Count))" ($untracked.Count -eq 0)
+# 2) .git/info/exclude 的每条规则必须在 .gitignore 里也有（它只在本机生效）
+$excludeFile = Join-Path $repoRoot '.git/info/exclude'
+$gi = Join-Path $repoRoot '.gitignore'
+$giText = if (Test-Path $gi) { Get-Content $gi -Raw -Encoding utf8 } else { '' }
+$excludeRules = @()
+if (Test-Path $excludeFile) { $excludeRules = @(Get-Content $excludeFile | Where-Object { $_ -match '\S' -and $_ -notmatch '^#' }) }
+$escaped = @($excludeRules | Where-Object { $giText -notmatch [regex]::Escape($_) })
+Check ".git/info/exclude 规则都在 .gitignore (逃逸: $($escaped -join ','))" ($escaped.Count -eq 0)
+# 3) 公开面词表：盘符/家目录/内部称呼不得出现在受控文本文件
+$wordlist = @('[A-Z]:\\Users\\', '[A-Z]:\\opencode-moa', 'GG[，,。]')
+$tracked = @(git -C $repoRoot ls-files 2>$null)
+$leaks = @()
+foreach ($f in $tracked) {
+  if ($f -notmatch '\.(md|json|ps1|sh|js|yml|yaml|txt)$' -and $f -notmatch '^\.githooks/') { continue }
+  $fp = Join-Path $repoRoot $f
+  if (-not (Test-Path $fp)) { continue }
+  $t = Get-Content -LiteralPath $fp -Raw -Encoding utf8 -ErrorAction SilentlyContinue
+  if ($t -and ($wordlist | Where-Object { $t -match $_ })) { $leaks += $f }
+}
+Check "公开面无本机路径/内部称呼 (命中: $($leaks -join ','))" ($leaks.Count -eq 0)
+# 4) 提交身份：未推送提交必须用 noreply；已推送只报数（改它要 force push，是维护者的决定）
+$unpushed = @(git -C $repoRoot log --format='%ae' 'origin/master..HEAD' 2>$null)
+$badMail = @($unpushed | Where-Object { $_ -and $_ -notmatch '@users\.noreply\.github\.com$' })
+Check "未推送提交用 noreply 邮箱 (违规: $($badMail -join ','))" ($badMail.Count -eq 0)
+# 5) 开源卫生文档在位
+foreach ($doc in @('LICENSE','CONTRIBUTING.md','SECURITY.md','CODE_OF_CONDUCT.md','THIRD-PARTY-NOTICES.md','RELEASING.md')) {
+  Check "文档在位: $doc" (Test-Path (Join-Path $repoRoot $doc))
+}
+Write-Host "`n==============================" -ForegroundColor Yellow
+Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
+Write-Host "==============================`n" -ForegroundColor Yellow
+
 exit ($fail -gt 0)
