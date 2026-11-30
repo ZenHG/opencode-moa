@@ -343,7 +343,7 @@ Write-Host "`n=== dead model ids must not appear (V2 catalog) ===" -ForegroundCo
 $deadIds = @('deepseek-v4-flash', 'kimi-k2.6', 'mimo-v2.5', 'mimo-v2.5-pro', 'qwen3.7-max')
 $scanRoots = @((Join-Path $base '.opencode'), (Join-Path $base 'scripts'), (Join-Path $base 'longloop'), (Join-Path $base 'install.ps1'), (Join-Path $base 'install.sh'), (Join-Path $base 'README.md'))
 $hits = @()
-foreach ($f in (Get-ChildItem -Path (Join-Path $base '.opencode') -Recurse -File -Include *.md, *.ps1, *.json | Where-Object { $_.FullName -notmatch '\\tests\\(go-catalog\.json|T0-static-verify\.ps1)$' })) {
+foreach ($f in (Get-ChildItem -Path (Join-Path $base '.opencode') -Recurse -File -Include *.md, *.ps1, *.json | Where-Object { $_.Name -notin @('go-catalog.json','T0-static-verify.ps1') })) {
     $t = Get-Content $f.FullName -Raw -Encoding utf8
     foreach ($d in $deadIds) {
         if ($t -cmatch [regex]::Escape($d)) { $hits += "$($f.Name):$d" }
