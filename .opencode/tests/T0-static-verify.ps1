@@ -99,19 +99,35 @@ function Get-AgentPerm([string]$name) {
     $c = Get-Content (Join-Path $agentDir "$name.md") -Raw -Encoding utf8
     $fm = [regex]::Match($c, '(?s)\A---\r?\n(.*?)\r?\n---').Groups[1].Value
     $blk = [regex]::Match($fm, '(?ms)^permissions:\s*\r?\n(.*)\z').Groups[1].Value
-    @([regex]::Matches($blk, '(?ms)-\s*action:\s*(\S+).*?resource:\s*(\S+).*?effect:\s*(\S+)') | ForEach-Object {
-        [pscustomobject]@{
-            action   = $_.Groups[1].Value.Trim('"')
-            resource = $_.Groups[2].Value.Trim('"')
-            effect   = $_.Groups[3].Value.Trim('"')
+    $rules = @()
+    $cur = $null
+    foreach ($line in ($blk -split "`r?`n")) {
+        if ($line -match '^\s*-\s*action:\s*"?([^"\r\n]+?)"?\s*$') {
+            if ($cur) { $rules += [pscustomobject]$cur }
+            $cur = @{ action = $Matches[1].Trim(); resource = $null; effect = $null }
         }
-    })
+        elseif ($cur -and $line -match '^\s*resource:\s*"?([^"\r\n]*?)"?\s*$') { $cur.resource = $Matches[1].Trim() }
+        elseif ($cur -and $line -match '^\s*effect:\s*"?([A-Za-z_]+)"?\s*$') { $cur.effect = $Matches[1].Trim() }
+    }
+    if ($cur) { $rules += [pscustomobject]$cur }
+    return @($rules)
 }
 $toolAgents = @("工具人", "工具人-mimo", "视觉翻译")
 foreach ($a in $toolAgents) {
     $p = Get-AgentPerm $a
     Check "$($a) edit=deny" (@($p | Where-Object { $_.action -eq 'edit' -and $_.effect -eq 'deny' }).Count -eq 1)
-    Check "$($a) shell=deny" (@($p | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'deny' }).Count -eq 1)
+    Check "$($a) shell base=deny" (@($p | Where-Object { $_.action -eq 'shell' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1)
+}
+$forensicAgents = @("工具人", "工具人-mimo")
+$forensicAllow = @('git status *','git diff *','git log *','grep *','rg *','Select-String *','ls *','Get-ChildItem *','Get-Content *','pwsh .opencode/tests/*')
+foreach ($a in $forensicAgents) {
+    $p = Get-AgentPerm $a
+    $got = @($p | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
+    $miss = @($forensicAllow | Where-Object { $got -notcontains $_ })
+    Check "$a forensic shell allow covers 10 (missing: $($miss -join ','))" ($miss.Count -eq 0)
+    $forbidden = @($got | Where-Object { $_ -match 'npm run|rm |del |Remove-Item|format|shutdown|git push' })
+    Check "$a has no arbitrary-exec shell allow (bad: $($forbidden -join ','))" ($forbidden.Count -eq 0)
+    Check "$a subagent(*)=deny" (@($p | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -eq 1)
 }
 
 $taskDenyAgents = @("工具人", "工具人-mimo")
@@ -167,7 +183,7 @@ Check "global * ask" (@($oc.permissions | Where-Object { $_.action -eq '*' -and 
 Check "shell * ask" (@($oc.permissions | Where-Object { $_.action -eq 'shell' -and $_.resource -eq '*' -and $_.effect -eq 'ask' }).Count -eq 1)
 $permRules = @($oc.permissions)
 $shellAllow = @($permRules | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
-foreach ($k in @('git status *','git diff *','git log *','grep *','rg *','ls *','Get-ChildItem *','Get-Content *','Select-String *','cd *','npm run *','pwsh .opencode/tests/*','*$env:TEMP*','*$env:TMP*','*/tmp/*')) {
+foreach ($k in @('git status *','git diff *','git log *','grep *','rg *','ls *','Get-ChildItem *','Get-Content *','Select-String *','cd *','npm run test *','npm run build *','pwsh .opencode/tests/*','*$env:TEMP*','*$env:TMP*','*/tmp/*')) {
     Check "shell allow: $k" ($shellAllow -contains $k)
 }
 foreach ($k in @('rm *','del *','Remove-Item *','rd *','rmdir *')) {
@@ -176,6 +192,14 @@ foreach ($k in @('rm *','del *','Remove-Item *','rd *','rmdir *')) {
 Check "read *.env deny" (@($permRules | Where-Object { $_.action -eq 'read' -and $_.resource -eq '*.env' -and $_.effect -eq 'deny' }).Count -eq 1)
 Check "read *.env.example allow" (@($permRules | Where-Object { $_.action -eq 'read' -and $_.resource -eq '*.env.example' -and $_.effect -eq 'allow' }).Count -eq 1)
 Check "external_directory ask (V1 parity)" (@($permRules | Where-Object { $_.action -eq 'external_directory' -and $_.effect -eq 'ask' }).Count -eq 1)
+Check "npm run downgraded to test/build" ((@($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -eq 'npm run *' }).Count -eq 0) -and (@($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -like 'npm run *' -and $_.effect -eq 'allow' }).Count -eq 2))
+$denyBackstop = @('git push *','git reset --hard *','git clean -*','rm -rf *','rm -fr *','format *','shutdown *')
+$denyMiss = @()
+foreach ($pat in $denyBackstop) {
+    $hit = @($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -eq $pat -and $_.effect -eq 'deny' }).Count
+    if ($hit -ne 1) { $denyMiss += $pat }
+}
+Check "destructive deny backstop present (missing: $($denyMiss -join ','))" ($denyMiss.Count -eq 0)
 Check "experimental.subagent_depth = 2" ($oc.experimental.subagent_depth -eq 2)
 Check "experimental.todo = true" ($oc.experimental.todo -eq $true)
 Check "compaction.buffer = 15000" ($oc.compaction.buffer -eq 15000)

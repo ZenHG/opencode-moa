@@ -108,7 +108,8 @@ MOA_JSON='{
     { "action": "shell", "resource": "Get-ChildItem *", "effect": "allow" },
     { "action": "shell", "resource": "Get-Content *", "effect": "allow" },
     { "action": "shell", "resource": "cd *", "effect": "allow" },
-    { "action": "shell", "resource": "npm run *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run test *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run build *", "effect": "allow" },
     { "action": "shell", "resource": "pwsh .opencode/tests/*", "effect": "allow" },
     { "action": "shell", "resource": "*$env:TEMP*", "effect": "allow" },
     { "action": "shell", "resource": "*$env:TMP*", "effect": "allow" },
@@ -145,7 +146,14 @@ MOA_JSON='{
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.*", "effect": "deny" },
     { "action": "read", "resource": "*.env.example", "effect": "allow" },
-    { "action": "external_directory", "resource": "*", "effect": "ask" }
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "git clean -*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
+    { "action": "shell", "resource": "format *", "effect": "deny" },
+    { "action": "shell", "resource": "shutdown *", "effect": "deny" }
   ],
   "agents": {
     "中级·工程": {
@@ -392,14 +400,7 @@ MOA_JSON='{
             { "id": "t0.3-max", "settings": { "temperature": 0.3, "reasoningEffort": "max" } }
           ]
         },
-        "kimi-k2.7-code": {
-          "name": "Kimi K2.7 Code",
-          "limit": { "context": 262144, "output": 262144 },
-          "capabilities": { "tools": false, "input": ["text", "image"], "output": ["text"], "temperature": false },
-          "variants": [
-            { "id": "default", "settings": {} }
-          ]
-        },
+
         "kimi-k3.1-pro": {
           "name": "Kimi K3.1 Pro",
           "limit": { "context": 1048576, "output": 1048576 },

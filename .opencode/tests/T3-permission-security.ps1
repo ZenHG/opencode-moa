@@ -54,11 +54,13 @@ foreach ($cmd in $destructive) {
     Check "不 allow '$cmd'" ((Action-For $cmd) -ne "allow")
 }
 
-Write-Host "`n=== A2: 破坏性删除命令必须 ask (删除前询问用户) ===" -ForegroundColor Yellow
-$winDel = @("rm -rf dist", "del /q file.txt", "Remove-Item -Recurse -Force dist",
-    "Remove-Item -Path .\dist -Recurse", "rd /s /q dist", "rmdir /s /q dist")
-foreach ($cmd in $winDel) {
-    Check "ask 命中 '$cmd'" ((Action-For $cmd) -eq "ask")
+Write-Host "`n=== A2: 破坏性删除命令必须 ask/deny (不得 allow) ===" -ForegroundColor Yellow
+$delCases = @{
+    "rm -rf dist" = "deny"; "rm file.txt" = "ask"; "del /q file.txt" = "ask"
+    "Remove-Item -Recurse -Force dist" = "ask"; "rd /s /q dist" = "ask"; "rmdir /s /q dist" = "ask"
+}
+foreach ($cmd in $delCases.Keys) {
+    Check "'$cmd' → $($delCases[$cmd])" ((Action-For $cmd) -eq $delCases[$cmd])
 }
 
 Write-Host "`n=== A3: 白名单正向命中 (安全读/构建/测试命令) ===" -ForegroundColor Yellow
@@ -89,6 +91,19 @@ Check '全局 shell "*": ask 兜底存在' ($null -ne $fallback)
 foreach ($cmd in @("curl -s https://x", "python script.py", "powershell -c x", "terraform apply", "winget install x")) {
     Check "未知命令 '$cmd' → ask" ((Action-For $cmd) -eq "ask")
 }
+
+Write-Host "`n=== A7: 灾难性命令 deny 兜底 (不可被 allow 覆盖) ===" -ForegroundColor Yellow
+$catastrophic = @("git push origin main", "git push -f origin main", "git reset --hard HEAD~1",
+    "git clean -fdx", "rm -rf /", "rm -fr dist", "format C:", "shutdown /s")
+foreach ($cmd in $catastrophic) {
+    Check "deny '$cmd'" ((Action-For $cmd) -eq "deny")
+}
+
+Write-Host "`n=== A8: 已知缺口（护栏非边界）===" -ForegroundColor Yellow
+# 整串通配无法识别链式命令：`git status *` 会匹配 `git status; rm -rf x`。
+# 这里把现状钉成断言，防止有人误以为白名单是安全边界；若将来引入命令解析器，此断言需同步更新。
+Check "链式命令仍可穿过 allow（已知限制，文档已声明）" ((Action-For "git status --porcelain; rm -rf dist") -eq "allow")
+Check "npm run 任意脚本已降级（不再 allow）" ((Action-For "npm run deploy") -ne "allow")
 
 Write-Host "`n==============================" -ForegroundColor Yellow
 Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})

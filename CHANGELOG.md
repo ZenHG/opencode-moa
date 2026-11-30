@@ -45,6 +45,44 @@
 </details>
 ---
 
+## v0.0.27（2026-11-30）
+
+<details open>
+<summary>🇬🇧 English</summary>
+
+Narrowed the execution surface: 工具人 gets 10 forensic shell commands, `npm run *` downgraded, destructive commands denied.
+
+### Breaking (P0)
+- Global `permissions`: `npm run *` replaced by `npm run test *` + `npm run build *`; deny backstop appended for `git push *`, `git reset --hard *`, `git clean -*`, `rm -rf *`, `rm -fr *`, `format *`, `shutdown *`.
+- 工具人 / 工具人-mimo: base `shell: deny` kept, plus exactly 10 forensic allows (git status/diff/log, grep, rg, Select-String, ls, Get-ChildItem, Get-Content, `pwsh .opencode/tests/*`). No npm, no rm.
+
+### Fix
+- Nine agent frontmatters had `effect: deny` and the next `- action:` on one line (invalid YAML); split correctly.
+
+### Docs
+- Documented that `permissions` is a guardrail, not a wall: agent-level deny is bypassable via subagents. Independence is now a structural property (separate sessions + inline-only material + provenance), not a permission claim. Known gap (chained commands slip through allow) recorded in T3 A8.
+
+</details>
+
+<details>
+<summary>🇨🇳 中文</summary>
+
+收窄执行面：工具人拿到 10 条取证 shell 命令，`npm run *` 降级，灾难性命令 deny。
+
+### 破坏性变更（P0）
+- 全局 `permissions`：`npm run *` 换成 `npm run test *` + `npm run build *`；末尾追加 deny 兜底（`git push *`、`git reset --hard *`、`git clean -*`、`rm -rf *`、`rm -fr *`、`format *`、`shutdown *`）。
+- 工具人 / 工具人-mimo：保留 `shell: deny` 基底，追加恰好 10 条取证 allow（git status/diff/log、grep、rg、Select-String、ls、Get-ChildItem、Get-Content、`pwsh .opencode/tests/*`）。无 npm、无 rm。
+
+### 修复
+- 九个 agent frontmatter 的 `effect: deny` 与下一行 `- action:` 挤在同一行（非法 YAML），已拆行。
+
+### 文档
+- 明确 `permissions` 是护栏不是墙：agent 级 deny 可经子代理绕过。独立性改为结构性属性（独立会话 + 只内联 + 证据根记账），不再当权限主张。已知缺口（链式命令穿过 allow）由 T3 A8 钉住。
+
+</details>
+
+---
+
 ## v0.0.26（2026-11-30）
 
 <details open>
