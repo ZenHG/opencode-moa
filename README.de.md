@@ -220,6 +220,11 @@ Der Concierge-Router erkennt jetzt automatisch den Aufgabentyp basierend auf der
 ---
 
 
+### Verify-first (V2)
+Vor dem Routing führt 门童 den `repro`-Verifikator der Aufgabe über 工具人 aus. Bestanden (`exit=0` **und** `FAIL: 0`) → sofort geliefert, keine Meinungs-Ebene. Fehlgeschlagen oder exploratorisch ohne Verifikator → Eskalation zur Drei-Sichten-Kette. Unbeaufsichtigt (LongLoop) eskaliert ein Fehler nie: Blocker notieren, weiter.
+### Migration von V1
+V2-Konfiguration ist nativ: geordnetes `permissions`-Array, `agents`, `providers`, Modell-Varianten `provider/model#variant` (Temperatur / Reasoning-Effort liegen dort). Fünf Go-Modelle entfernt — `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`. V2-CLI: `curl -fsSL https://opencode.ai/v2/install | bash`.
+
 ## Architektur
 
 ```

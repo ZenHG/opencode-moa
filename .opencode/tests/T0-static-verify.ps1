@@ -349,9 +349,14 @@ foreach ($f in (Get-ChildItem -Path (Join-Path $base '.opencode') -Recurse -File
         if ($t -cmatch [regex]::Escape($d)) { $hits += "$($f.Name):$d" }
     }
 }
+# 迁移说明里的「旧→新」映射是合法引用：跳过 Migrat/迁移 小节与含 → 的行
 foreach ($f in @('install.ps1','install.sh','README.md')) {
-    $t = Get-Content (Join-Path $base $f) -Raw -Encoding utf8
-    foreach ($d in $deadIds) { if ($t -cmatch [regex]::Escape($d)) { $hits += "$f`:$d" } }
+    $inMigration = $false
+    foreach ($line in (Get-Content (Join-Path $base $f) -Encoding utf8)) {
+        if ($line -match '^#{1,4}\s') { $inMigration = ($line -match 'Migrat|迁移|移行|Migración|Migration') }
+        if ($inMigration -or $line -match '→') { continue }
+        foreach ($d in $deadIds) { if ($line -cmatch [regex]::Escape($d)) { $hits += "$f`:$d" } }
+    }
 }
 Check "no dead model ids in agents/tests/install/README (hits: $($hits -join ', '))" ($hits.Count -eq 0)
 

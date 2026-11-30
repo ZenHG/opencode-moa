@@ -223,6 +223,11 @@ El conserje-enrutador ahora detecta automáticamente el tipo de tarea basado en 
 ---
 
 
+### Verificación primero (V2)
+Antes de enrutar, 门童 ejecuta el verificador `repro` de la tarea mediante 工具人. Pasa (`exit=0` **y** `FAIL: 0`) → se entrega sin capa de opinión. Falla, o es exploratorio sin verificador → escala a la cadena de tres vistas. En modo desatendido (LongLoop) un fallo no escala: registra un blocker y continúa.
+### Migrar desde V1
+La configuración V2 es nativa: array ordenado `permissions`, `agents`, `providers` y variantes de modelo `provider/model#variant` (temperatura / esfuerzo de razonamiento van ahí). Cinco modelos Go retirados — `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`. Instala la CLI V2: `curl -fsSL https://opencode.ai/v2/install | bash`.
+
 ## Arquitectura
 
 ```

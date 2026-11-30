@@ -4,6 +4,12 @@
 
 ## Fault tolerance design
 
+**Q: The task has a verification command — why would the three-view chain still run?**
+A: It won't. Since V2 the flow is verify-first: 门童 sends 工具人 to run `repro`, and `exit=0` plus `FAIL: 0` means immediate delivery. Only a failure, or an exploratory task with no verifier, escalates.
+
+**Q: What happens when unattended verification fails?**
+A: No escalation, no idle spinning. It records a blocker (`failure_type=code`, `wait_reason=internal`) and moves on; four unchanged rounds stop the loop.
+
 ### Tool layer fallback chain
 
 The tool layer failing doesn't freeze — it auto-downgrades:

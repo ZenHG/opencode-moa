@@ -160,6 +160,11 @@ rm -rf your-project/.moa/
 
 ---
 
+### Verify-first (V2)
+Before routing, 门童 runs the task's `repro` verifier through 工具人. Pass (`exit=0` **and** `FAIL: 0`) → delivered immediately, no opinion layer. Fail, or exploratory with no verifier → escalate to the three-view chain. In unattended mode (LongLoop) a failure never escalates; it records a blocker and moves on.
+### Migrating from V1
+V2 config is native: ordered `permissions` array, `agents`, `providers`, and model variants `provider/model#variant` (temperature / reasoning effort live there, not on the agent). Five Go models were retired — `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`. Install the V2 CLI: `curl -fsSL https://opencode.ai/v2/install | bash`.
+
 ## Architecture
 
 ```

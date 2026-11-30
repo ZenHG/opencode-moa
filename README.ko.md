@@ -222,6 +222,11 @@ rm -rf your-project/.moa/
 
 ---
 
+### 검증 우선 (V2)
+라우팅 전에 门童이 작업의 `repro` 검증기를 工具人을 통해 실행합니다. 통과(`exit=0` **그리고** `FAIL: 0`) → 즉시 인도, 의견 계층 없음. 실패 또는 검증기 없는 탐색형 → 3视角 체인으로 에스컬레이션. 무인(LongLoop)에서는 실패 시 에스컬레이션하지 않고 blocker 를 기록합니다.
+### V1 에서 마이그레이션
+V2 는 네이티브 구성입니다: 순서형 `permissions` 배열, `agents`, `providers`, 모델 variant `provider/model#variant`(온도/추론 단계는 variant). Go 5개 모델 폐기 — `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`. V2 CLI: `curl -fsSL https://opencode.ai/v2/install | bash`.
+
 ## 아키텍처
 
 ```

@@ -219,6 +219,14 @@ rm -rf your-project/.moa/
 
 ---
 
+### 验证优先（V2）
+
+路由之前，门童先派工具人跑该任务的 `repro` 验证器。通过（`exit=0` **且** `FAIL: 0`）→ 直接交付，不开意见层。失败、或探索型无验证器 → 才升级到三视角链。无人值守（LongLoop）失败**不升级**，记 blockers 换任务。
+
+### 从 V1 迁移
+
+V2 配置是原生的：有序 `permissions` 数组、`agents`、`providers`、模型 variant `provider/model#variant`（温度/推理档在 variant 里，不在 agent 上）。五个 Go 模型已下架——`deepseek-v4-flash`→`deepseek-v4.1-flash`、`kimi-k2.6`→`kimi-k3.1-pro`、`mimo-v2.5`→`mimo-v2.6-flash`、`mimo-v2.5-pro`→`mimo-v2.6-pro`、`qwen3.7-max`→`qwen3.8-max`。装 V2 CLI：`curl -fsSL https://opencode.ai/v2/install | bash`。
+
 ## 架构
 
 ```

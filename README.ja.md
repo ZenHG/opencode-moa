@@ -222,6 +222,11 @@ rm -rf your-project/.moa/
 
 ---
 
+### 検証優先（V2）
+ルーティングの前に、门童はタスクの `repro` 検証器を工具人経由で実行します。合格（`exit=0` かつ `FAIL: 0`）→ そのまま納品、意見層は開きません。失敗、または検証器のない探索型 → 三視点チェーンへ昇格。無人運転（LongLoop）では失敗しても昇格せず、blocker を記録して次へ。
+### V1 からの移行
+V2 はネイティブ構成：順序付き `permissions` 配列、`agents`、`providers`、モデル variant `provider/model#variant`（温度/推論档は variant 側）。Go の 5 モデルが廃止 — `deepseek-v4-flash`→`deepseek-v4.1-flash`、`kimi-k2.6`→`kimi-k3.1-pro`、`mimo-v2.5`→`mimo-v2.6-flash`、`mimo-v2.5-pro`→`mimo-v2.6-pro`、`qwen3.7-max`→`qwen3.8-max`。V2 CLI: `curl -fsSL https://opencode.ai/v2/install | bash`。
+
 ## アーキテクチャ
 
 ```

@@ -223,6 +223,11 @@ Le concierge-routeur détecte désormais automatiquement le type de tâche en fo
 ---
 
 
+### Vérification d'abord (V2)
+Avant le routage, 门童 exécute le vérificateur `repro` de la tâche via 工具人. Succès (`exit=0` **et** `FAIL: 0`) → livraison immédiate, pas de couche d'avis. Échec, ou exploratoire sans vérificateur → escalade vers la chaîne à trois vues. En mode non surveillé (LongLoop), un échec n'escalade pas : il enregistre un blocker.
+### Migrer depuis V1
+La config V2 est native : tableau ordonné `permissions`, `agents`, `providers`, variantes de modèle `provider/model#variant` (température / effort de raisonnement). Cinq modèles Go retirés — `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`. CLI V2 : `curl -fsSL https://opencode.ai/v2/install | bash`.
+
 ## Architecture
 
 ```
