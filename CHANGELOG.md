@@ -45,6 +45,52 @@
 </details>
 ---
 
+## v0.0.26（2026-11-30）
+
+<details open>
+<summary>🇬🇧 English</summary>
+
+Migrated the whole integration surface to OpenCode V2 native config; five retired Go models replaced.
+
+### Breaking (P0)
+- `opencode.json` converted to V2: ordered `permissions` array (`bash`→`shell`, `task`→`subagent`), `agents` overrides, `experimental.subagent_depth`/`todo`, `compaction.buffer`, `snapshots`, `mcp.servers`.
+- Agent frontmatter converted: `model: provider/model#variant`; `temperature`/`reasoningEffort` moved into `providers.opencode-go.models.<id>.variants` (18 variants); `lsp` dropped.
+- Retired models replaced: `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`; `旗舰·融合` moved to `kimi-k3.1-pro` for a higher Go quota.
+
+### New
+- `scripts/sync-go-catalog.ps1` + `.opencode/tests/go-catalog.json`: Go model catalog snapshot as the single source of truth (layer0 reads it offline).
+
+### Fix
+- `long-loop.ps1` adapted to the V2 CLI: `--server` instead of `OPENCODE_PORT`, `OPENCODE_PASSWORD`, positional directory argument, lowercase `--log-level`.
+
+### Docs
+- README×7 model display names, `AGENTS.md`, `docs/README-details*`, `docs/TRANSLATION.md` synced; T1 `displayToModel` updated.
+
+</details>
+
+<details>
+<summary>🇨🇳 中文</summary>
+
+整套集成面迁移到 OpenCode V2 原生配置；五个已下架的 Go 模型换型。
+
+### 破坏性变更（P0）
+- `opencode.json` 转 V2：有序 `permissions` 数组（`bash`→`shell`、`task`→`subagent`）、`agents` override、`experimental.subagent_depth`/`todo`、`compaction.buffer`、`snapshots`、`mcp.servers`。
+- Agent frontmatter 转 V2：`model: provider/model#variant`；`temperature`/`reasoningEffort` 下沉到 `providers.opencode-go.models.<id>.variants`（18 个 variant）；删除 `lsp`。
+- 下架模型换型：`deepseek-v4-flash`→`deepseek-v4.1-flash`、`kimi-k2.6`→`kimi-k3.1-pro`、`mimo-v2.5`→`mimo-v2.6-flash`、`mimo-v2.5-pro`→`mimo-v2.6-pro`、`qwen3.7-max`→`qwen3.8-max`；`旗舰·融合` 换到 `kimi-k3.1-pro`（Go 月额度更高）。
+
+### 新增
+- `scripts/sync-go-catalog.ps1` + `.opencode/tests/go-catalog.json`：Go 模型目录快照作为单一事实源（layer0 离线只读）。
+
+### 修复
+- `long-loop.ps1` 适配 V2 CLI：`--server` 取代 `OPENCODE_PORT`、`OPENCODE_PASSWORD`、目录走位置参数、`--log-level` 小写。
+
+### 文档
+- README×7 模型显示名、`AGENTS.md`、`docs/README-details*`、`docs/TRANSLATION.md` 同步；T1 `displayToModel` 更新。
+
+</details>
+
+---
+
 ## v0.0.25（2026-08-12）
 
 <details open>
@@ -1525,4 +1571,3 @@ First formal release.
 - 三重意见机制，模型分配重建
 
 </details>
-

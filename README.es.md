@@ -9,7 +9,7 @@
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
 
-> 🔥 **Caliente (2026-07):** fusión insignia actualizada a **Kimi K3** — 2.8T parámetros, 1M contexto, modelo de frontera de primer nivel. El techo de calidad de MoA ahora está al frente del grupo.
+> 🔥 **Caliente (2026-07):** fusión insignia actualizada a **Kimi K3.1 Pro** — 2.8T parámetros, 1M contexto, modelo de frontera de primer nivel. El techo de calidad de MoA ahora está al frente del grupo.
 
 > 🔥 **Caliente (2026-07):** lanzamiento oficial de **DeepSeek-V4-Flash-0731** — capacidades de agente muy reforzadas, superando al más caro **GLM-5.2** (Terminal Bench 82.7 vs 81.0, DeepSWE 54.4 vs 46.2, Toolathlon 70.3 vs 59.9). Lo barato vence a lo caro — la capa Flash de MoA (herramientas + opiniones) mucho más fuerte al mismo costo.
 
@@ -46,10 +46,10 @@ Por defecto, OpenCode utiliza un solo modelo de principio a fin. Cambiar un car�
 
 You: help me design a message queue solution
 
-    ┌─ flag-arch (Qwen3.7 Max)  ─── plan from the architect's view
-    ├─ flag-plan (DeepSeek V4 Flash    )  ─── plan from the planning view
-    ├─ flag-eng  (DeepSeek V4 Flash)  ─── plan from the implementer's view
-    └─ flag-fuse (Kimi K3    )  ─── take the best of each, one optimal solution
+    ┌─ flag-arch (Qwen3.8 Max)  ─── plan from the architect's view
+    ├─ flag-plan (DeepSeek V4.1 Flash    )  ─── plan from the planning view
+    ├─ flag-eng  (DeepSeek V4.1 Flash)  ─── plan from the implementer's view
+    └─ flag-fuse (Kimi K3.1 Pro    )  ─── take the best of each, one optimal solution
 ```
 
 <!-- COST-IMG -->
@@ -231,15 +231,15 @@ El conserje-enrutador ahora detecta automáticamente el tipo de tarea basado en 
                 ┌────────────────┼─────────────────┐
                 ▼                ▼                 ▼
              Capa de herramientas  Capa de opiniones  Capa de fusión
-             Flash + MiMo + Qwen3.7 Plus         3 opiniones en paralelo eligen la mejor
+             Flash + MiMo-V2.6 + Qwen3.7 Plus         3 opiniones en paralelo eligen la mejor
              (~80% llamadas)      (~18% llamadas)    (~2% llamadas)
 ```
 
-**Capa de herramientas** (Flash + MiMo + Qwen3.7 Plus) — leer código, buscar archivos, captura de pantalla a texto. Barato y rápido, llama libremente.
+**Capa de herramientas** (Flash + MiMo-V2.6 + Qwen3.7 Plus) — leer código, buscar archivos, captura de pantalla a texto. Barato y rápido, llama libremente.
 
 **Capa de opiniones** (Qwen / Kimi / Flash) — planes desde diferentes perspectivas. Tres opiniones forman naturalmente una estructura de "consenso + divergencia".
 
-**Capa de fusión** (Kimi K3 / Kimi K2.7 / Flash lead / DeepSeek V4 Pro de respaldo) — mantener el consenso, tomar lo mejor en la divergencia, con respaldo a DeepSeek V4 Pro si la fusión falla. La fusión insignia ahora funciona en **Kimi K3** (2.8T parámetros, 1M contexto, modelo de frontera de primer nivel) — llevando el techo de calidad de MoA a la vanguardia.
+**Capa de fusión** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro de respaldo) — mantener el consenso, tomar lo mejor en la divergencia, con respaldo a DeepSeek V4 Pro si la fusión falla. La fusión insignia ahora funciona en **Kimi K3.1 Pro** (2.8T parámetros, 1M contexto, modelo de frontera de primer nivel) — llevando el techo de calidad de MoA a la vanguardia.
 
 > ⚠️ Las proporciones de volumen de llamadas a continuación (~80% / ~18% / ~2%) son **objetivos de diseño**, no estadísticas medidas. Las proporciones reales varían según la complejidad de la tarea.
 
@@ -262,32 +262,32 @@ conserje-enrutador (门童, Flash)
  │
  ├── Capa de herramientas ─────────────────────────────────────────────
  │   manejador de herramientas      (工具人, Flash    ) leer código, buscar archivos
- │   manejador de herramientas-mimo (工具人-mimo, MiMo) [oculto]  lectura de archivos confiable (respaldo + paralelo)
+ │   manejador de herramientas-mimo (工具人-mimo, MiMo-V2.6) [oculto]  lectura de archivos confiable (respaldo + paralelo)
  │   swift             (闪电侠, Flash    ) tareas simples de un solo golpe
  │   traductor de visión (视觉翻译, Qwen3.7 Plus ) captura de pantalla/UI→texto; registros/diagramas/documentos→descomposición
  │
  ├── extractor de residuos  (残差提取,  Flash     ) analizar divergencia entre planes
- ├── evaluador de confianza (置信度评估, DeepSeek V4 Flash    ) evaluar la confianza en el resultado de la fusión
+ ├── evaluador de confianza (置信度评估, DeepSeek V4.1 Flash    ) evaluar la confianza en el resultado de la fusión
  │
  ├── Capa de opinión de nivel medio ─────────────────────────────────────────────
- │   medio-ing      (中级·工程, Kimi K2.6 ) vista de ingeniería
+ │   medio-ing      (中级·工程, Kimi K3.1 Pro ) vista de ingeniería
  │   medio-creativo (中级·创意, Qwen3.7 Plus) vista creativa
  │   medio-coder    (中级·码农, Flash     ) vista pragmática
  │   medio-fusión     (中级·融合, Kimi K2.7 Code) fusionar tres planes [max_tokens: 16384]
  │
  ├── Capa de opinión insignia ─────────────────────────────────────────────
- │   insignia-arquitectura (旗舰·架构, Qwen3.7 Max ) arquitectura de alto nivel
- │   insignia-plan (旗舰·规划, DeepSeek V4 Flash     ) planificación estructurada
- │   insignia-ing  (旗舰·工程, DeepSeek V4 Flash  ) implementación a gran escala
- │   insignia-fusión (旗舰·融合, Kimi K3     ) fusionar tres planes de arquitectura [max_tokens: 16384]
+ │   insignia-arquitectura (旗舰·架构, Qwen3.8 Max ) arquitectura de alto nivel
+ │   insignia-plan (旗舰·规划, DeepSeek V4.1 Flash     ) planificación estructurada
+ │   insignia-ing  (旗舰·工程, DeepSeek V4.1 Flash  ) implementación a gran escala
+ │   insignia-fusión (旗舰·融合, Kimi K3.1 Pro     ) fusionar tres planes de arquitectura [max_tokens: 16384]
  │   insignia-impl (旗舰·执行, Flash) [oculto]  implementar según el plan fusionado
  │   insignia-qa   (旗舰·质检, DeepSeek Pro) revisión del plan + aceptación de código [max_tokens: 16384]
  │
  └── Capa de opinión de frontend ─────────────────────────────────────────────
      fe-restaurar (前端·还原, Qwen3.7 Plus       ) restauración de UI pixel-perfect
      fe-lógica   (前端·逻辑, Qwen3.7 Plus) arquitectura de componentes y gestión de estado
-     fe-moción  (前端·动效, MiMo-Pro   ) interacción y movimiento
-     fe-líder    (前端·总工, DeepSeek V4 Flash    ) elegir el mejor de tres planes de frontend [max_tokens: 16384]
+     fe-moción  (前端·动效, MiMo-V2.6-Pro   ) interacción y movimiento
+     fe-líder    (前端·总工, DeepSeek V4.1 Flash    ) elegir el mejor de tres planes de frontend [max_tokens: 16384]
 ```
 
 Agente de respaldo (no en la cadena de enrutador anterior, llamado solo cuando la fusión falla):

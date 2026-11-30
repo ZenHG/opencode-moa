@@ -9,7 +9,7 @@
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
 
-> 🔥 **热点（2026-07）：** 旗舰融合已升级至 **Kimi K3** —— 2.8T 参数、1M 上下文、顶级前沿模型。MoA 质量天花板现已站在第一梯队最前。
+> 🔥 **热点（2026-07）：** 旗舰融合已升级至 **Kimi K3.1 Pro** —— 2.8T 参数、1M 上下文、顶级前沿模型。MoA 质量天花板现已站在第一梯队最前。
 
 > 🔥 **热点（2026-07）：** **DeepSeek-V4-Flash-0731** 正式版发布 —— agentic 能力大幅增强，在 agent 基准上反超更贵的 **GLM-5.2**（Terminal Bench 82.7 vs 81.0、DeepSWE 54.4 vs 46.2、Toolathlon 70.3 vs 59.9）。便宜打败贵——MoA 工具层与意见层的 Flash 主力，同价能力再上台阶。
 
@@ -45,10 +45,10 @@ OpenCode MoA 是 OpenCode 的 Mixture of Agents 配置包。它让多个模型**
 
 你：帮我设计一个消息队列方案
 
-    ┌─ 旗舰·架构 (Qwen3.7 Max)     ─── 从架构师视角出方案
-    ├─ 旗舰·规划 (DeepSeek V4 Flash) ─── 从规划视角出方案
+    ┌─ 旗舰·架构 (Qwen3.8 Max)     ─── 从架构师视角出方案
+    ├─ 旗舰·规划 (DeepSeek V4.1 Flash) ─── 从规划视角出方案
     ├─ 旗舰·工程 (Flash)      ─── 从实现者视角出方案
-    └─ 旗舰·融合 (Kimi K3)         ─── 取长补短，一份最优解
+    └─ 旗舰·融合 (Kimi K3.1 Pro)         ─── 取长补短，一份最优解
 ```
 
 <!-- COST-IMG -->
@@ -227,15 +227,15 @@ rm -rf your-project/.moa/
                ┌─────────────┼─────────────┐
                ▼             ▼             ▼
             工具层          意见层          融合层
-         Flash + MiMo    3 份并行意见      取长补短
+         Flash + MiMo-V2.6    3 份并行意见      取长补短
          （~80% 调用）   （~18% 调用）    （~2% 调用）
 ```
 
-**工具层**（Flash + MiMo + Qwen3.7 Plus）—— 读代码、搜文件、截图转文字。便宜快，随便调。
+**工具层**（Flash + MiMo-V2.6 + Qwen3.7 Plus）—— 读代码、搜文件、截图转文字。便宜快，随便调。
 
 **意见层**（Qwen / Kimi / Flash 三系）—— 从不同视角出方案。三份意见天然形成"共识 + 分歧"结构。
 
-**融合层**（Kimi K3 / Kimi K2.7 / Flash 总工 / DeepSeek V4 Pro 保底）—— 识别共识直接保留，分歧取长补短，融合失败时回退到 DeepSeek V4 Pro。只用在刀刃上。旗舰融合现已运行在 **Kimi K3**（2.8T 参数、1M 上下文的顶级前沿模型）上，把 MoA 的质量天花板推到第一梯队最前。
+**融合层**（Kimi K3.1 Pro / Kimi K2.7 / Flash 总工 / DeepSeek V4 Pro 保底）—— 识别共识直接保留，分歧取长补短，融合失败时回退到 DeepSeek V4 Pro。只用在刀刃上。旗舰融合现已运行在 **Kimi K3.1 Pro**（2.8T 参数、1M 上下文的顶级前沿模型）上，把 MoA 的质量天花板推到第一梯队最前。
 
 > ⚠️ 以下调用量占比（~80% / ~18% / ~2%）为**设计值**，非实测统计。实际占比因任务复杂度而异。
 
@@ -258,32 +258,32 @@ rm -rf your-project/.moa/
  │
  ├── 工具层 ──────────────────────────────────────
  │   工具人 / tool-handler      (Flash)        读代码搜文件
- │   工具人-mimo / tool-handler-mimo (MiMo) [hidden] 可靠读文件（保底+并行）
+ │   工具人-mimo / tool-handler-mimo (MiMo-V2.6) [hidden] 可靠读文件（保底+并行）
  │   闪电侠 / swift      (Flash)        简单任务一步到位
  │   视觉翻译 / vision-translator   (Qwen3.7 Plus)        截图/UI→文字；日志/图表/文档→解构
  │
   ├── 残差提取 (Flash)          分析多方案间的分歧
-  ├── 置信度评估 (DeepSeek V4 Flash)       评估融合结果置信度
+  ├── 置信度评估 (DeepSeek V4.1 Flash)       评估融合结果置信度
  │
  ├── 中级意见层 ──────────────────────────────────
- │   中级·工程 / mid-eng    (Kimi K2.6)   工程视角方案
+ │   中级·工程 / mid-eng    (Kimi K3.1 Pro)   工程视角方案
  │   中级·创意 / mid-creative    (Qwen3.7 Plus) 创意视角方案
  │   中级·码农 / mid-coder    (Flash)        实战视角方案
   │   中级·融合 / mid-fuse    (Kimi K2.7 Code) 三份方案取长补短 [max_tokens: 16384]
  │
  ├── 旗舰意见层 ──────────────────────────────────
- │   旗舰·架构 / flag-arch    (Qwen3.7 Max)   顶层架构设计
- │   旗舰·规划 / flag-plan    (DeepSeek V4 Flash) 结构化方案设计
+ │   旗舰·架构 / flag-arch    (Qwen3.8 Max)   顶层架构设计
+ │   旗舰·规划 / flag-plan    (DeepSeek V4.1 Flash) 结构化方案设计
  │   旗舰·工程 / flag-eng    (Flash)   大规模实现方案
- │   旗舰·融合 / flag-fuse    (Kimi K3)       三份架构方案融合 [max_tokens: 16384]
+ │   旗舰·融合 / flag-fuse    (Kimi K3.1 Pro)       三份架构方案融合 [max_tokens: 16384]
  │   旗舰·执行 / flag-impl (Flash) [hidden] 按融合方案编码
  │   旗舰·质检 / flag-qa    (DeepSeek V4 Pro) 方案审查 + 代码验收 [max_tokens: 16384]
  │
  └── 前端意见层 ──────────────────────────────────
      前端·还原 / fe-restore    (Qwen3.7 Plus)        像素级还原 UI
      前端·逻辑 / fe-logic    (Qwen3.7 Plus) 组件架构与状态管理
-     前端·动效 / fe-motion    (MiMo-Pro)    交互体验与动效
-     前端·总工 / fe-lead    (DeepSeek V4 Flash) 三份前端方案择优 [max_tokens: 16384]
+     前端·动效 / fe-motion    (MiMo-V2.6-Pro)    交互体验与动效
+     前端·总工 / fe-lead    (DeepSeek V4.1 Flash) 三份前端方案择优 [max_tokens: 16384]
  ```
 
 保底 agent（不在上面的路由链里，仅当融合失败时调用）：

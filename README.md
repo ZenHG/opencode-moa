@@ -38,10 +38,10 @@ By default OpenCode uses a single model from start to finish. Changing one chara
 ```
 You: help me design a message queue solution
 
-    ┌─ flag-arch (Qwen3.7 Max)  ─── plan from the architect's view
-    ├─ flag-plan (DeepSeek V4 Flash)  ─── plan from the planning view
-    ├─ flag-eng  (DeepSeek V4 Flash)  ─── plan from the implementer's view
-    └─ flag-fuse (Kimi K3    )  ─── take the best of each, one optimal solution
+    ┌─ flag-arch (Qwen3.8 Max)  ─── plan from the architect's view
+    ├─ flag-plan (DeepSeek V4.1 Flash)  ─── plan from the planning view
+    ├─ flag-eng  (DeepSeek V4.1 Flash)  ─── plan from the implementer's view
+    └─ flag-fuse (Kimi K3.1 Pro    )  ─── take the best of each, one optimal solution
 ```
 
 <!-- COST-IMG -->
@@ -168,13 +168,13 @@ rm -rf your-project/.moa/
                 ┌────────────────┼─────────────────┐
                 ▼                ▼                 ▼
              Tool layer     Opinion layer       Fusion layer
-             Flash + MiMo   3 parallel opinions take the best
+             Flash + MiMo-V2.6   3 parallel opinions take the best
              (~80% calls)   (~18% calls)        (~2% calls)
 ```
 
-- **Tool layer** (Flash + MiMo + Qwen3.7 Plus) — read code, search files, screenshot to text. Cheap and fast, call freely.
+- **Tool layer** (Flash + MiMo-V2.6 + Qwen3.7 Plus) — read code, search files, screenshot to text. Cheap and fast, call freely.
 - **Opinion layer** (Qwen / Kimi / Flash) — plans from different perspectives; three opinions naturally form "consensus + divergence".
-- **Fusion layer** (Kimi K3 / Kimi K2.7 / Flash lead / DeepSeek V4 Pro fallback) — keep consensus, take the best on divergence. The flagship fuse runs on **Kimi K3** (2.8T params, 1M context) — MoA's quality ceiling is at the front of the pack.
+- **Fusion layer** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro fallback) — keep consensus, take the best on divergence. The flagship fuse runs on **Kimi K3.1 Pro** (2.8T params, 1M context) — MoA's quality ceiling is at the front of the pack.
 
 > ⚠️ The call-volume ratios (~80% / ~18% / ~2%) are **design targets**, not measured statistics. Actual ratios vary by task complexity.
 
@@ -189,32 +189,32 @@ concierge-router (门童, Flash)
  │
  ├── Tool layer ─────────────────────────────────────────────
  │   tool-handler      (工具人, Flash    ) read code, search files
- │   tool-handler-mimo (工具人-mimo, MiMo) [hidden]  reliable file read (fallback + parallel)
+ │   tool-handler-mimo (工具人-mimo, MiMo-V2.6) [hidden]  reliable file read (fallback + parallel)
  │   swift             (闪电侠, Flash    ) simple tasks in one shot
  │   vision-translator (视觉翻译, Qwen3.7 Plus ) screenshot/UI→text; logs/diagrams/docs→decomposition
  │
  ├── residual-extractor  (残差提取,  Flash     ) analyze divergence between plans
- ├── confidence-assessor (置信度评估, DeepSeek V4 Flash    ) assess fusion result confidence
+ ├── confidence-assessor (置信度评估, DeepSeek V4.1 Flash    ) assess fusion result confidence
  │
  ├── Mid-tier opinion layer ─────────────────────────────────────────────
- │   mid-eng      (中级·工程, Kimi K2.6 ) engineering view
+ │   mid-eng      (中级·工程, Kimi K3.1 Pro ) engineering view
  │   mid-creative (中级·创意, Qwen3.7 Plus) creative view
  │   mid-coder    (中级·码农, Flash     ) pragmatic view
  │   mid-fuse     (中级·融合, Kimi K2.7 Code) fuse three plans [max_tokens: 16384]
  │
  ├── Flagship opinion layer ─────────────────────────────────────────────
- │   flag-arch (旗舰·架构, Qwen3.7 Max ) top-level architecture
- │   flag-plan (旗舰·规划, DeepSeek V4 Flash) structured planning
- │   flag-eng  (旗舰·工程, DeepSeek V4 Flash  ) large-scale implementation
- │   flag-fuse (旗舰·融合, Kimi K3     ) fuse three architecture plans [max_tokens: 16384]
+ │   flag-arch (旗舰·架构, Qwen3.8 Max ) top-level architecture
+ │   flag-plan (旗舰·规划, DeepSeek V4.1 Flash) structured planning
+ │   flag-eng  (旗舰·工程, DeepSeek V4.1 Flash  ) large-scale implementation
+ │   flag-fuse (旗舰·融合, Kimi K3.1 Pro     ) fuse three architecture plans [max_tokens: 16384]
  │   flag-impl (旗舰·执行, Flash) [hidden]  implement per fused plan
  │   flag-qa   (旗舰·质检, DeepSeek V4 Pro) plan review + code acceptance [max_tokens: 16384]
  │
  └── Frontend opinion layer ─────────────────────────────────────────────
      fe-restore (前端·还原, Qwen3.7 Plus       ) pixel-perfect UI restore
      fe-logic   (前端·逻辑, Qwen3.7 Plus) component architecture & state mgmt
-     fe-motion  (前端·动效, MiMo-Pro   ) interaction & motion
-     fe-lead (前端·总工, DeepSeek V4 Flash) pick best of three frontend plans [max_tokens: 16384]
+     fe-motion  (前端·动效, MiMo-V2.6-Pro   ) interaction & motion
+     fe-lead (前端·总工, DeepSeek V4.1 Flash) pick best of three frontend plans [max_tokens: 16384]
 ```
 
 Fallback agent (not in the router chain above, called only when fusion fails):

@@ -12,30 +12,35 @@ function Check($name, $ok, $detail = "") {
     else { $script:fail++; Write-Host "  [FAIL] $name $detail" -ForegroundColor Red }
 }
 
-# ── 1. Parse agents: name -> model-id (after opencode-go/) ──
+# ── 1. Parse agents: name -> model-id (after opencode-go/，去掉 #variant) ──
 $agentModels = @{}
 foreach ($f in (Get-ChildItem "$agentDir/*.md")) {
     $c = Get-Content $f.FullName -Raw -Encoding utf8
-    if ($c -match "model:\s*opencode-go/(\S+)") {
+    if ($c -match "model:\s*opencode-go/([^\s#]+)(?:#\S+)?") {
         $agentModels[$f.BaseName] = $Matches[1]
     }
 }
 
 # ── 2. Normalization map: README display name -> model-id ──
 $displayToModel = @{
-    "Flash"           = "deepseek-v4-flash"
-    "DeepSeek V4 Flash" = "deepseek-v4-flash"
-    "MiMo"            = "mimo-v2.5"
-    "MiMo-Pro"        = "mimo-v2.5-pro"
+    "Flash"           = "deepseek-v4.1-flash"
+    "DeepSeek V4 Flash" = "deepseek-v4.1-flash"
+    "DeepSeek V4.1 Flash" = "deepseek-v4.1-flash"
+    "MiMo"            = "mimo-v2.6-flash"
+    "MiMo-V2.6"       = "mimo-v2.6-flash"
+    "MiMo-Pro"        = "mimo-v2.6-pro"
+    "MiMo-V2.6-Pro"   = "mimo-v2.6-pro"
     "DeepSeek Pro"    = "deepseek-v4-pro"
     "DeepSeek V4 Pro" = "deepseek-v4-pro"
     "GLM 5.2"         = "glm-5.2"
     "GLM-5.2"         = "glm-5.2"
-    "Qwen3.7 Max"     = "qwen3.7-max"
+    "Qwen3.7 Max"     = "qwen3.8-max"
+    "Qwen3.8 Max"     = "qwen3.8-max"
     "Qwen3.7 Plus"    = "qwen3.7-plus"
     "MiniMax M3"      = "minimax-m3"
-    "Kimi K3"         = "kimi-k3"
-    "Kimi K2.6"       = "kimi-k2.6"
+    "Kimi K3"         = "kimi-k3.1-pro"
+    "Kimi K3.1 Pro"   = "kimi-k3.1-pro"
+    "Kimi K2.6"       = "kimi-k3.1-pro"
     "Kimi K2.7 Code"  = "kimi-k2.7-code"
     "Kimi"            = "kimi-k2.7-code"
 }

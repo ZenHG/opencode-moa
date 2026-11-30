@@ -9,7 +9,7 @@
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
 
-> 🔥 **핫 (2026-07):** 플래그십 퓨즈가 **Kimi K3**로 업그레이드됨 — 2.8T 파라미터, 1M 컨텍스트, 최상급 프론티어 모델. MoA 품질 한계가 이제 최전선에 있습니다.
+> 🔥 **핫 (2026-07):** 플래그십 퓨즈가 **Kimi K3.1 Pro**로 업그레이드됨 — 2.8T 파라미터, 1M 컨텍스트, 최상급 프론티어 모델. MoA 품질 한계가 이제 최전선에 있습니다.
 
 > 🔥 **핫 (2026-07):** **DeepSeek-V4-Flash-0731** 정식 버전 출시 — 에이전트 성능이 대폭 강화되어 더 비싼 **GLM-5.2**를 능가 (Terminal Bench 82.7 vs 81.0, DeepSWE 54.4 vs 46.2, Toolathlon 70.3 vs 59.9). 저렴한 모델이 비싼 모델을 이김——MoA의 툴 계층·의견 계층 주력 Flash가 같은 비용으로 크게 강화됐습니다.
 
@@ -46,10 +46,10 @@ OpenCode MoA는 OpenCode를 위한 에이전트 혼합 구성 패키지입니다
 
 You: help me design a message queue solution
 
-    ┌─ flag-arch (Qwen3.7 Max)  ─── 건축가의 관점에서 계획
-    ├─ flag-plan (DeepSeek V4 Flash    )  ─── 계획의 관점에서 계획
-    ├─ flag-eng  (DeepSeek V4 Flash)  ─── 구현자의 관점에서 계획
-    └─ flag-fuse (Kimi K3    )  ─── 각자의 최선을 취하여 하나의 최적 솔루션
+    ┌─ flag-arch (Qwen3.8 Max)  ─── 건축가의 관점에서 계획
+    ├─ flag-plan (DeepSeek V4.1 Flash    )  ─── 계획의 관점에서 계획
+    ├─ flag-eng  (DeepSeek V4.1 Flash)  ─── 구현자의 관점에서 계획
+    └─ flag-fuse (Kimi K3.1 Pro    )  ─── 각자의 최선을 취하여 하나의 최적 솔루션
 ```
 
 <!-- COST-IMG -->
@@ -230,15 +230,15 @@ rm -rf your-project/.moa/
                 ┌────────────────┼─────────────────┐
                 ▼                ▼                 ▼
              Tool layer     Opinion layer       Fusion layer
-             Flash + MiMo + Qwen3.7 Plus   3 parallel opinions take the best
+             Flash + MiMo-V2.6 + Qwen3.7 Plus   3 parallel opinions take the best
              (~80% calls)   (~18% calls)        (~2% calls)
 ```
 
-**도구 계층** (Flash + MiMo + Qwen3.7 Plus) — 코드 읽기, 파일 검색, 스크린샷을 텍스트로 변환. 저렴하고 빠르며 자유롭게 호출하세요.
+**도구 계층** (Flash + MiMo-V2.6 + Qwen3.7 Plus) — 코드 읽기, 파일 검색, 스크린샷을 텍스트로 변환. 저렴하고 빠르며 자유롭게 호출하세요.
 
 **의견 계층** (Qwen / Kimi / Flash) — 다양한 관점에서의 계획. 세 가지 의견이 자연스럽게 "합의 + 분기" 구조를 형성합니다.
 
-**융합 계층** (Kimi K3 / Kimi K2.7 / Flash lead / DeepSeek V4 Pro 백업) — 합의를 유지하고 분기에서 최선을 선택하며, 융합 실패 시 DeepSeek V4 Pro로 백업합니다. 플래그십 융합은 현재 **Kimi K3** (2.8T 파라미터, 1M 컨텍스트, 최상급 프론티어 모델)에서 실행되고 있으며, MoA의 품질 한계를 선두로 끌어올리고 있습니다.
+**융합 계층** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro 백업) — 합의를 유지하고 분기에서 최선을 선택하며, 융합 실패 시 DeepSeek V4 Pro로 백업합니다. 플래그십 융합은 현재 **Kimi K3.1 Pro** (2.8T 파라미터, 1M 컨텍스트, 최상급 프론티어 모델)에서 실행되고 있으며, MoA의 품질 한계를 선두로 끌어올리고 있습니다.
 
 > ⚠️ 아래의 호출-볼륨 비율 (~80% / ~18% / ~2%)는 **설계 목표**이며, 측정된 통계가 아닙니다. 실제 비율은 작업 복잡성에 따라 다릅니다.
 
@@ -259,32 +259,32 @@ concierge-router (门童, Flash)
  │
  ├── 도구 계층 ─────────────────────────────────────────────
  │   tool-handler      (工具人, Flash    ) 코드 읽기, 파일 검색
- │   tool-handler-mimo (工具人-mimo, MiMo) [숨김] 신뢰할 수 있는 파일 읽기 (백업 + 병렬)
+ │   tool-handler-mimo (工具人-mimo, MiMo-V2.6) [숨김] 신뢰할 수 있는 파일 읽기 (백업 + 병렬)
  │   swift             (闪电侠, Flash    ) 간단한 작업을 한 번에
  │   vision-translator (视觉翻译, Qwen3.7 Plus ) 스크린샷/UI→텍스트; 로그/다이어그램/문서→분해
  │
  ├── 잔여물 추출기  (残差提取,  Flash     ) 계획 간의 분기를 분석
- ├── 신뢰도 평가자 (置信度评估, DeepSeek V4 Flash    ) 융합 결과 신뢰도 평가
+ ├── 신뢰도 평가자 (置信度评估, DeepSeek V4.1 Flash    ) 융합 결과 신뢰도 평가
  │
  ├── 중간 의견 계층 ─────────────────────────────────────────────
- │   mid-eng      (中级·工程, Kimi K2.6 ) 엔지니어링 관점
+ │   mid-eng      (中级·工程, Kimi K3.1 Pro ) 엔지니어링 관점
  │   mid-creative (中级·创意, Qwen3.7 Plus) 창의적 관점
  │   mid-coder    (中级·码农, Flash     ) 실용적 관점
  │   mid-fuse     (中级·融合, Kimi K2.7 Code) 세 가지 계획 융합 [max_tokens: 16384]
  │
  ├── 플래그십 의견 계층 ─────────────────────────────────────────────
- │   flag-arch (旗舰·架构, Qwen3.7 Max ) 최상위 아키텍처
- │   flag-plan (旗舰·规划, DeepSeek V4 Flash     ) 구조화된 계획
- │   flag-eng  (旗舰·工程, DeepSeek V4 Flash  ) 대규모 구현
- │   flag-fuse (旗舰·融合, Kimi K3     ) 세 가지 아키텍처 계획 융합 [max_tokens: 16384]
+ │   flag-arch (旗舰·架构, Qwen3.8 Max ) 최상위 아키텍처
+ │   flag-plan (旗舰·规划, DeepSeek V4.1 Flash     ) 구조화된 계획
+ │   flag-eng  (旗舰·工程, DeepSeek V4.1 Flash  ) 대규모 구현
+ │   flag-fuse (旗舰·融合, Kimi K3.1 Pro     ) 세 가지 아키텍처 계획 융합 [max_tokens: 16384]
  │   flag-impl (旗舰·执行, Flash) [숨김] 융합된 계획에 따라 구현
  │   flag-qa   (旗舰·质检, DeepSeek Pro) 계획 검토 + 코드 수용 [max_tokens: 16384]
  │
  └── 프론트엔드 의견 계층 ─────────────────────────────────────────────
      fe-restore (前端·还原, Qwen3.7 Plus       ) 픽셀 완벽 UI 복원
      fe-logic   (前端·逻辑, Qwen3.7 Plus) 컴포넌트 아키텍처 및 상태 관리
-     fe-motion  (前端·动效, MiMo-Pro   ) 상호작용 및 모션
-     fe-lead    (前端·总工, DeepSeek V4 Flash    ) 세 가지 프론트엔드 계획 중 최선 선택 [max_tokens: 16384]
+     fe-motion  (前端·动效, MiMo-V2.6-Pro   ) 상호작용 및 모션
+     fe-lead    (前端·总工, DeepSeek V4.1 Flash    ) 세 가지 프론트엔드 계획 중 최선 선택 [max_tokens: 16384]
 ```
 
 백업 에이전트 (위의 라우터 체인에 포함되지 않으며, 융합 실패 시에만 호출됨):

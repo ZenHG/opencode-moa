@@ -133,10 +133,10 @@ ASCII diagrams must be visually aligned across all language READMEs.
 Example (English):
 
 ```text
-    ┌─ flag-arch (Qwen3.7 Max)  ─── plan from the architect's view
+    ┌─ flag-arch (Qwen3.8 Max)  ─── plan from the architect's view
     ├─ flag-plan (GLM 5.2    )  ─── plan from the PM's view
     ├─ flag-eng  (MiniMax M3 )  ─── plan from the implementer's view
-    └─ flag-fuse (Kimi K3    )  ─── take the best of each, one optimal solution
+    └─ flag-fuse (Kimi K3.1 Pro    )  ─── take the best of each, one optimal solution
 ```
 
 ### 6.2 22 Agents section (Flagship / Tool / Mid-tier / Frontend)

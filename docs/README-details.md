@@ -11,7 +11,7 @@ The tool layer failing doesn't freeze — it auto-downgrades:
 ```
 tool-handler (Flash) failed → immediate retry once
   → retry succeeds → return normally
-  → retry fails → tool-handler-mimo (MiMo) failed → immediate retry once
+  → retry fails → tool-handler-mimo (MiMo-V2.6) failed → immediate retry once
     → retry succeeds → return normally
     → retry fails → ask user:
       A. wait a few minutes and retry
@@ -26,11 +26,11 @@ tool-handler (Flash) failed → immediate retry once
 If the primary fusion agent fails (STUCK / ERROR_PROVIDER / timeout / empty result), the concierge-router automatically falls back to `@融合·保底` (DeepSeek V4 Pro, fallback):
 
 ```
-flag-fuse (旗舰·融合, Kimi K3) failed
+flag-fuse (旗舰·融合, Kimi K3.1 Pro) failed
   → task(@融合·保底) (DeepSeek V4 Pro) → output fallback result
 mid-fuse (中级·融合, Kimi) failed
   → task(@融合·保底) (DeepSeek V4 Pro) → output fallback result
-fe-lead (前端·总工, DeepSeek V4 Flash) failed
+fe-lead (前端·总工, DeepSeek V4.1 Flash) failed
   → task(@融合·保底) (DeepSeek V4 Pro) → output fallback result
 ```
 
@@ -278,7 +278,7 @@ A: Deploy each project separately. `.opencode/` is project-level config and does
 A: See "Fault tolerance design → Fallback chain" above: MoA asks the user to choose A. wait a few minutes / B. skip tool layer and call opinion layer directly (higher cost).
 
 **Q: Where are the free models?**
-A: See "Cost → Free models" above: use `/models` to open the model list and pick one tagged "Free" (Windows desktop client: `Ctrl+'` also works) (DeepSeek V4 Flash Free, MiMo-V2.5 Free, North Mini Code Free, etc.). Free models have limited context, may be slower, and data may be used for training.
+A: See "Cost → Free models" above: use `/models` to open the model list and pick one tagged "Free" (Windows desktop client: `Ctrl+'` also works) (DeepSeek V4.1 Flash Free, MiMo-V2.6-V2.5 Free, North Mini Code Free, etc.). Free models have limited context, may be slower, and data may be used for training.
 
 ---
 

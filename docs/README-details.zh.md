@@ -11,7 +11,7 @@
 ```
 工具人 (Flash) 失败 → 立即重试1次
   → 重试成功 → 正常返回
-  → 重试失败 → 工具人-mimo / tool-handler-mimo (MiMo) 失败 → 立即重试1次
+  → 重试失败 → 工具人-mimo / tool-handler-mimo (MiMo-V2.6) 失败 → 立即重试1次
     → 重试成功 → 正常返回
     → 重试失败 → ask 用户：
       A. 等几分钟再试
@@ -26,11 +26,11 @@
 若主融合 agent 失败（STUCK / ERROR_PROVIDER / timeout / 空结果），门童自动降级到 `@融合·保底`（DeepSeek V4 Pro）：
 
 ```
-旗舰·融合 (Kimi K3) 失败
+旗舰·融合 (Kimi K3.1 Pro) 失败
   → task(@融合·保底) (DeepSeek V4 Pro) → 输出保底结果
 中级·融合 (Kimi) 失败
   → task(@融合·保底) (DeepSeek V4 Pro) → 输出保底结果
-前端·总工 (DeepSeek V4 Flash) 失败
+前端·总工 (DeepSeek V4.1 Flash) 失败
   → task(@融合·保底) (DeepSeek V4 Pro) → 输出保底结果
 ```
 
@@ -281,7 +281,7 @@ A: 每个项目单独部署。`.opencode/` 是项目级配置，不影响其他�
 A: 见上方「容错设计 → 降级链」：MoA 会 ask 用户选 A. 等几分钟 / B. 跳过工具层直接调意见层（成本较高）/ C. 切换到免费模型。
 
 **Q: 免费模型在哪？**
-A: 见上方「成本 → 免费模型」：用 `/models` 打开模型列表选带 "Free" 标签的模型（Win 桌面端亦可用 `Ctrl+'`）（DeepSeek V4 Flash Free、MiMo-V2.5 Free、North Mini Code Free 等）。免费模型上下文有限、可能较慢、数据可能被用于训练。
+A: 见上方「成本 → 免费模型」：用 `/models` 打开模型列表选带 "Free" 标签的模型（Win 桌面端亦可用 `Ctrl+'`）（DeepSeek V4.1 Flash Free、MiMo-V2.6-V2.5 Free、North Mini Code Free 等）。免费模型上下文有限、可能较慢、数据可能被用于训练。
 
 ---
 

@@ -9,7 +9,7 @@
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
 
-> 🔥 **Aktuell (2026-07):** Flaggschiff-Fusion auf **Kimi K3** aktualisiert — 2,8T Parameter, 1M Kontext, erstklassiges Frontier-Modell. Die Qualitätsschwelle von MoA liegt jetzt an der Spitze.
+> 🔥 **Aktuell (2026-07):** Flaggschiff-Fusion auf **Kimi K3.1 Pro** aktualisiert — 2,8T Parameter, 1M Kontext, erstklassiges Frontier-Modell. Die Qualitätsschwelle von MoA liegt jetzt an der Spitze.
 
 > 🔥 **Aktuell (2026-07):** **DeepSeek-V4-Flash-0731** offiziell veröffentlicht — Agent-Fähigkeiten stark verbessert, übertrifft das teurere **GLM-5.2** (Terminal Bench 82.7 vs 81.0, DeepSWE 54.4 vs 46.2, Toolathlon 70.3 vs 59.9). Günstig schlägt teuer — MoAs Flash-Ebene (Werkzeuge + Meinungen) wird zum gleichen Preis deutlich stärker.
 
@@ -45,10 +45,10 @@ Standardmäßig verwendet OpenCode ein einzelnes Modell von Anfang bis Ende. Das
 
 You: help me design a message queue solution
 
-    ┌─ flag-arch (Qwen3.7 Max)  ─── Plan aus der Sicht des Architekten
-    ├─ flag-plan (DeepSeek V4 Flash    )  ─── Plan aus der Sicht der Planung
-    ├─ flag-eng  (DeepSeek V4 Flash)  ─── Plan aus der Sicht des Implementierers
-    └─ flag-fuse (Kimi K3    )  ─── das Beste aus jedem nehmen, eine optimale Lösung
+    ┌─ flag-arch (Qwen3.8 Max)  ─── Plan aus der Sicht des Architekten
+    ├─ flag-plan (DeepSeek V4.1 Flash    )  ─── Plan aus der Sicht der Planung
+    ├─ flag-eng  (DeepSeek V4.1 Flash)  ─── Plan aus der Sicht des Implementierers
+    └─ flag-fuse (Kimi K3.1 Pro    )  ─── das Beste aus jedem nehmen, eine optimale Lösung
 ```
 
 <!-- COST-IMG -->
@@ -228,15 +228,15 @@ Der Concierge-Router erkennt jetzt automatisch den Aufgabentyp basierend auf der
                 ┌────────────────┼─────────────────┐
                 ▼                ▼                 ▼
              Werkzeugebene     Meinungs-Ebene       Fusions-Ebene
-             Flash + MiMo + Qwen3.7 Plus       3 parallele Meinungen wählen die beste
+             Flash + MiMo-V2.6 + Qwen3.7 Plus       3 parallele Meinungen wählen die beste
              (~80% Aufrufe)     (~18% Aufrufe)       (~2% Aufrufe)
 ```
 
-**Werkzeugebene** (Flash + MiMo + Qwen3.7 Plus) — Code lesen, Dateien durchsuchen, Screenshot in Text umwandeln. Günstig und schnell, rufe frei an.
+**Werkzeugebene** (Flash + MiMo-V2.6 + Qwen3.7 Plus) — Code lesen, Dateien durchsuchen, Screenshot in Text umwandeln. Günstig und schnell, rufe frei an.
 
 **Meinungs-Ebene** (Qwen / Kimi / Flash) — Pläne aus verschiedenen Perspektiven. Drei Meinungen bilden natürlich eine Struktur von "Konsens + Divergenz".
 
-**Fusions-Ebene** (Kimi K3 / Kimi K2.7 / Flash lead / DeepSeek V4 Pro Fallback) — Konsens bewahren, das Beste bei Divergenz wählen, mit Fallback auf DeepSeek V4 Pro, wenn die Fusion fehlschlägt. Die Flagship-Fusion läuft jetzt auf **Kimi K3** (2.8T Parameter, 1M Kontext, Top-Tier Frontier-Modell) — hebt die Qualitätsgrenze von MoA an die Spitze.
+**Fusions-Ebene** (Kimi K3.1 Pro / Kimi K2.7 / Flash lead / DeepSeek V4 Pro Fallback) — Konsens bewahren, das Beste bei Divergenz wählen, mit Fallback auf DeepSeek V4 Pro, wenn die Fusion fehlschlägt. Die Flagship-Fusion läuft jetzt auf **Kimi K3.1 Pro** (2.8T Parameter, 1M Kontext, Top-Tier Frontier-Modell) — hebt die Qualitätsgrenze von MoA an die Spitze.
 
 > ⚠️ Die Aufrufvolumenverhältnisse unten (~80% / ~18% / ~2%) sind **Entwurfsziele**, keine gemessenen Statistiken. Tatsächliche Verhältnisse variieren je nach Aufgabenkomplexität.
 
@@ -259,32 +259,32 @@ concierge-router (门童, Flash)
  │
  ├── Werkzeugebene ─────────────────────────────────────────────
  │   tool-handler      (工具人, Flash    ) Code lesen, Dateien durchsuchen
- │   tool-handler-mimo (工具人-mimo, MiMo) [versteckt]  zuverlässiges Dateilesen (Fallback + parallel)
+ │   tool-handler-mimo (工具人-mimo, MiMo-V2.6) [versteckt]  zuverlässiges Dateilesen (Fallback + parallel)
  │   swift             (闪电侠, Flash    ) einfache Aufgaben in einem Schritt
  │   vision-translator (视觉翻译, Qwen3.7 Plus ) Screenshot/UI→Text; Protokolle/Dokumente→Zerlegung
  │
  ├── Residual-Extractor  (残差提取,  Flash     ) analysiert die Divergenz zwischen Plänen
- ├── Confidence-Assessor (置信度评估, DeepSeek V4 Flash    ) bewertet das Vertrauen in das Fusionsresultat
+ ├── Confidence-Assessor (置信度评估, DeepSeek V4.1 Flash    ) bewertet das Vertrauen in das Fusionsresultat
  │
  ├── Mittlere Meinungs-Ebene ─────────────────────────────────────────────
- │   mid-eng      (中级·工程, Kimi K2.6 ) ingenieurtechnische Sicht
+ │   mid-eng      (中级·工程, Kimi K3.1 Pro ) ingenieurtechnische Sicht
  │   mid-creative (中级·创意, Qwen3.7 Plus) kreative Sicht
  │   mid-coder    (中级·码农, Flash     ) pragmatische Sicht
  │   mid-fuse     (中级·融合, Kimi K2.7 Code) fusioniere drei Pläne [max_tokens: 16384]
  │
  ├── Flagship Meinungs-Ebene ─────────────────────────────────────────────
- │   flag-arch (旗舰·架构, Qwen3.7 Max ) Architektur auf höchster Ebene
- │   flag-plan (旗舰·规划, DeepSeek V4 Flash     ) strukturierte Planung
- │   flag-eng  (旗舰·工程, DeepSeek V4 Flash  ) großangelegte Implementierung
- │   flag-fuse (旗舰·融合, Kimi K3     ) fusioniere drei Architekturpläne [max_tokens: 16384]
+ │   flag-arch (旗舰·架构, Qwen3.8 Max ) Architektur auf höchster Ebene
+ │   flag-plan (旗舰·规划, DeepSeek V4.1 Flash     ) strukturierte Planung
+ │   flag-eng  (旗舰·工程, DeepSeek V4.1 Flash  ) großangelegte Implementierung
+ │   flag-fuse (旗舰·融合, Kimi K3.1 Pro     ) fusioniere drei Architekturpläne [max_tokens: 16384]
  │   flag-impl (旗舰·执行, Flash) [versteckt]  implementiere gemäß dem fusionierten Plan
  │   flag-qa   (旗舰·质检, DeepSeek Pro) Planüberprüfung + Codeakzeptanz [max_tokens: 16384]
  │
  └── Frontend Meinungs-Ebene ─────────────────────────────────────────────
      fe-restore (前端·还原, Qwen3.7 Plus       ) pixelgenaue UI-Wiederherstellung
      fe-logic   (前端·逻辑, Qwen3.7 Plus) Komponentenarchitektur & Zustandsmanagement
-     fe-motion  (前端·动效, MiMo-Pro   ) Interaktion & Bewegung
-     fe-lead    (前端·总工, DeepSeek V4 Flash    ) wähle den besten von drei Frontend-Plänen [max_tokens: 16384]
+     fe-motion  (前端·动效, MiMo-V2.6-Pro   ) Interaktion & Bewegung
+     fe-lead    (前端·总工, DeepSeek V4.1 Flash    ) wähle den besten von drei Frontend-Plänen [max_tokens: 16384]
 ```
 
 Fallback-Agent (nicht in der obigen Router-Kette, wird nur aufgerufen, wenn die Fusion fehlschlägt):
