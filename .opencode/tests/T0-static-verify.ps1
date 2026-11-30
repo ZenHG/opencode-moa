@@ -446,6 +446,42 @@ foreach ($doc in @('LICENSE','CONTRIBUTING.md','SECURITY.md','CODE_OF_CONDUCT.md
   Check "文档在位: $doc" (Test-Path (Join-Path $repoRoot $doc))
 }
 Write-Host "`n==============================" -ForegroundColor Yellow
+
+Write-Host "`n=== install 内嵌配置与仓库一致（防漂移）===" -ForegroundColor Yellow
+$q = [char]39
+$repoOc = Get-Content (Join-Path $repoRoot 'opencode.json') -Raw -Encoding utf8 | ConvertFrom-Json
+$repoPerm = @($repoOc.permissions).Count
+$repoAgents = @($repoOc.agents.PSObject.Properties).Count
+$repoModels = @($repoOc.providers.'opencode-go'.models.PSObject.Properties).Count
+
+$psRaw = Get-Content (Join-Path $repoRoot 'install.ps1') -Raw -Encoding utf8
+$sm = '$moaConfig = @' + $q + "`n"
+$em = $q + '@ | ConvertFrom-Json'
+$si = $psRaw.IndexOf($sm); $ei = $psRaw.IndexOf($em)
+$psEmb = if ($si -ge 0 -and $ei -gt $si) { $psRaw.Substring($si + $sm.Length, $ei - $si - $sm.Length) } else { '' }
+if ($psEmb) {
+  $e = $psEmb | ConvertFrom-Json
+  $repoRules = @($repoOc.permissions | ForEach-Object { "$($_.action)|$($_.resource)|$($_.effect)" } | Sort-Object)
+  $psRules = @($e.permissions | ForEach-Object { "$($_.action)|$($_.resource)|$($_.effect)" } | Sort-Object)
+  $d1 = @(Compare-Object $repoRules $psRules | ForEach-Object { "$($_.SideIndicator)$($_.InputObject)" })
+  Check "install.ps1 内嵌 permissions 规则与仓库一致 (差异: $($d1 -join '; '))" ($d1.Count -eq 0)
+  Check "install.ps1 内嵌 agents 数 = $repoAgents (实 $(@($e.agents.PSObject.Properties).Count))" (@($e.agents.PSObject.Properties).Count -eq $repoAgents)
+  Check "install.ps1 内嵌 models 数 = $repoModels (实 $(@($e.providers.'opencode-go'.models.PSObject.Properties).Count))" (@($e.providers.'opencode-go'.models.PSObject.Properties).Count -eq $repoModels)
+} else { Check "install.ps1 内嵌配置可提取" $false }
+
+$shRaw = Get-Content (Join-Path $repoRoot 'install.sh') -Raw -Encoding utf8
+$sm2 = 'MOA_JSON=' + $q + '{'
+$si2 = $shRaw.IndexOf($sm2)
+$ei2 = if ($si2 -ge 0) { $shRaw.IndexOf('}' + $q, $si2) } else { -1 }
+$shEmb = if ($si2 -ge 0 -and $ei2 -gt $si2) { $shRaw.Substring($si2 + $sm2.Length, $ei2 - $si2 - $sm2.Length) } else { '' }
+if ($shEmb) {
+  $e2 = ('{' + $shEmb + '}') | ConvertFrom-Json
+  $shRules = @($e2.permissions | ForEach-Object { "$($_.action)|$($_.resource)|$($_.effect)" } | Sort-Object)
+  $d2 = @(Compare-Object $repoRules $shRules | ForEach-Object { "$($_.SideIndicator)$($_.InputObject)" })
+  Check "install.sh 内嵌 permissions 规则与仓库一致 (差异: $($d2 -join '; '))" ($d2.Count -eq 0)
+  Check "install.sh 内嵌 agents 数 = $repoAgents (实 $(@($e2.agents.PSObject.Properties).Count))" (@($e2.agents.PSObject.Properties).Count -eq $repoAgents)
+  Check "install.sh 内嵌 models 数 = $repoModels (实 $(@($e2.providers.'opencode-go'.models.PSObject.Properties).Count))" (@($e2.providers.'opencode-go'.models.PSObject.Properties).Count -eq $repoModels)
+} else { Check "install.sh 内嵌配置可提取" $false }
 Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
 Write-Host "==============================`n" -ForegroundColor Yellow
 
