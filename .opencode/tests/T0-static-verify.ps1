@@ -91,7 +91,7 @@ foreach ($f in (Get-ChildItem "$agentDir/*.md")) {
     $fm = [regex]::Match($c, '(?s)\A---\r?\n(.*?)\r?\n---').Groups[1].Value
     if ($fm -notmatch '(?m)^permissions:\s*$') { $permMissing++ }
 }
-Check "permissions array present in 22 agents" ($permMissing -eq 0)
+Check "permissions array present in 21 agents" ($permMissing -eq 0)
 
 Write-Host "`n=== Permission groups ===" -ForegroundColor Yellow
 function Get-AgentPerm([string]$name) {

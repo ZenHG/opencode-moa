@@ -2,7 +2,7 @@
   "schema": "opencode-moa.agent-protocol-matrix",
   "version": 1,
   "updated": "2026-08-04",
-  "note": "实测来源：工具人实读 22 个 .opencode/agents/*.md（行号见 docs/oh-my-cli-启发实施方案.md P0-5 节）。conditional=条件节（降级场景可缺）；inline=行内格式协议（非 --- 包裹节）。",
+  "note": "实测来源：工具人实读 21 个 .opencode/agents/*.md（行号见 docs/oh-my-cli-启发实施方案.md P0-5 节）。conditional=条件节（降级场景可缺）；inline=行内格式协议（非 --- 包裹节）。",
   "agents": {
     "中级·创意": { "protocol": ["---记忆层---", "---方案---", "---红线---"], "conditional": ["---记忆层---"] },
     "中级·工程": { "protocol": ["---记忆层---", "---方案---", "---红线---"], "conditional": ["---记忆层---"] },

@@ -542,7 +542,7 @@ try {
     if ($check.providers.'opencode-go'.settings.apiKey) { $needKey = $false }
 } catch {}
 if ($needKey) {
-    Write-Host "`n⚠️ 未检测到 opencode-go 凭据。22 个 agent 全部使用 opencode-go/<model>，需要 Go API Key。" -ForegroundColor Yellow
+    Write-Host "`n⚠️ 未检测到 opencode-go 凭据。21 个 agent 全部使用 opencode-go/<model>，需要 Go API Key。" -ForegroundColor Yellow
     Write-Host "  可以在 opencode.ai/auth 创建后输入（非交互环境直接跳过）。" -ForegroundColor Gray
     try { $apiKey = Read-Host "`n请输入你的 OpenCode Go API Key（留空写占位符）" } catch { $apiKey = "" }
     if (-not $apiKey) { $apiKey = "<YOUR_GO_API_KEY>" }

@@ -110,8 +110,8 @@ pwsh .opencode/tests/T0-static-verify.ps1
 Recommended manual checks:
 
 ```cmd
-findstr /n /c:"22 agents" README.md README.es.md README.fr.md README.de.md README.ja.md README.ko.md
-findstr /n /c:"22 个" README.zh.md
+findstr /n /c:"21 agents" README.md README.es.md README.fr.md README.de.md README.ja.md README.ko.md
+findstr /n /c:"21 个" README.zh.md
 findstr /n /c:"T0-static-verify.ps1" README*.md
 ```
 
@@ -139,7 +139,7 @@ Example (English):
     └─ flag-fuse (Kimi K3.1 Pro    )  ─── take the best of each, one optimal solution
 ```
 
-### 6.2 22 Agents section (Flagship / Tool / Mid-tier / Frontend)
+### 6.2 21 Agents section (Flagship / Tool / Mid-tier / Frontend)
 
 - Each line: ` │   <role> (<display-name>, <model>) <description>`
 - The closing `)` must align at the same column within each sub-section
@@ -158,7 +158,7 @@ After any diagram or table edit, verify alignment programmatically:
 
 ```text
 - First diagram: all `───` at same column
-- 22 Agents flagship: all `)` at same column
+- 21 Agents flagship: all `)` at same column
 - Tool / Mid-tier / Frontend: all `)` at same column
 - Tables: all `|` at same column
 ```

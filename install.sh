@@ -505,7 +505,7 @@ fi
 HAS_GO=$(jq '.provider["opencode-go"] // empty' "$OPENCODE_JSON" 2>/dev/null)
 if [ -z "$HAS_GO" ]; then
     echo ""
-    echo -e "${YELLOW}⚠️ 未检测到 opencode-go provider。22 个 agent 全部使用 opencode-go/<model>，需要 Go API Key。${NC}"
+    echo -e "${YELLOW}⚠️ 未检测到 opencode-go provider。21 个 agent 全部使用 opencode-go/<model>，需要 Go API Key。${NC}"
     if [ -t 0 ]; then
         echo "  可以在 opencode.ai/auth 创建后输入（直接回车跳过）："
         printf "  Go API Key: "

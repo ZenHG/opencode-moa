@@ -73,7 +73,7 @@ foreach ($rf in $readmeFiles) {
 
         if ($rf -eq "README.zh.md") {
             # Format A: 中文名 (Model)  — first diagram
-            # Format B: 中文名 / role (Model)  — 22 Agents section
+            # Format B: 中文名 / role (Model)  — 21 Agents section
             if ($line -match '([一-鿿·]+)\s*\(([^)]+)\)' -and $line -notmatch '\/') {
                 $cnName = $Matches[1].Trim()
                 $displayModel = $Matches[2].Trim()
