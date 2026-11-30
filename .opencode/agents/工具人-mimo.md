@@ -43,6 +43,9 @@ permissions:
   - action: shell
     resource: "pwsh .opencode/tests/*"
     effect: allow
+  - action: shell
+    resource: "node --check *"
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny

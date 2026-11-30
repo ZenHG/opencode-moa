@@ -163,9 +163,10 @@ function Invoke-Round {
 执行协议：
 1. task(@工具人) 读取 .moa/longloop/state.json 与 .moa/longloop/足迹.md 全文并内联
 2. 从 roadmap 选一个 open 任务（in_progress 先看 note 恢复现场）；无则按 goal 新开一项
-3. 按置信度路由派发：简单→闪电侠/中级·码农；中→中级链（三意见+融合）；探索型→意见层并行直接汇总；重任务→旗舰链
-4. 无人值守约束：需求不清晰/置信度低 → 不烧旗舰链，写 blockers 换任务；同一任务连续 3 轮无进展 → blocked 换路线；同一条验收连败 3 次 → blocked 换下一项（「没做成但说清了」合格，「做了但更糟」不合格）
-5. 派发时要求执行 agent 更新状态并 append 一条结构化足迹到 足迹.md（格式见 .moa/longloop/足迹模板.md：做了什么/验证/证据/负结果/下一步，负结果必填）：
+3. 验证优先（verify-first）：取该任务 `repro` 字段——是命令（pwsh/node/git/curl 开头）→ 派 @工具人 跑，要求回传 `exit=` 与汇总行；`exit=0` 且 `FAIL: 0` → 直接标 done 并写足迹，不派意见层；失败 → 写 blockers（failure_type=code，wait_reason=internal）换任务，**本轮不开三视角**；`repro` 是自然语言或缺 → 先补可度量 repro 再执行
+4. 按置信度路由派发（仅 verify-first 未通过时）：简单→闪电侠/中级·码农；中→中级链（三意见+融合）；探索型→意见层并行直接汇总；重任务→旗舰链
+5. 无人值守约束：需求不清晰/置信度低 → 不烧旗舰链，写 blockers 换任务；同一任务连续 3 轮无进展 → blocked 换路线；同一条验收连败 3 次 → blocked 换下一项（「没做成但说清了」合格，「做了但更糟」不合格）；**验证失败不升级、不并行开三视角**（省额度，留待下一轮）
+6. 派发时要求执行 agent 更新状态并 append 一条结构化足迹到 足迹.md（格式见 .moa/longloop/足迹模板.md：做了什么/验证/证据/负结果/下一步，负结果必填）：
    - 首选 moa-loop MCP 工具（moa_state_read/moa_roadmap_add/moa_roadmap_update/moa_blockers_add/moa_footprint_append/moa_heartbeat/moa_finish），
      由执行 agent 直接调用维护 state.json（注意工具目录=当前项目，与文件路径一致）
    - 工具不可用时退化为直接编辑 state.json（任务标 done/blocked + note 保留进度）
@@ -173,8 +174,8 @@ function Invoke-Round {
      最小步骤集（add→update→footprint→heartbeat 等具体步骤）+ 工具边界（只允许 moa_* 与 read；
      禁止 grep/glob/bash/webfetch/探索类动作；任务外多想一步 → 写进 note 回传，禁止自行扩展动作）
    - 执行 agent 用 todowrite（opencode 原生任务清单）把本轮任务拆成步骤并逐步标记完成
-6. 全部任务 done/blocked 且 blockers 空 → 让执行 agent 调 moa_finish 收官（校验通过才置 finished=true，防提前收尾）；全 blocked 且 blockers 非空 → phase=waiting_user
- 7. 回复一行总结：本轮任务 + 结果 + state.json 变更要点
+7. 全部任务 done/blocked 且 blockers 空 → 让执行 agent 调 moa_finish 收官（校验通过才置 finished=true，防提前收尾）；全 blocked 且 blockers 非空 → phase=waiting_user
+ 8. 回复一行总结：本轮任务 + 结果 + state.json 变更要点
 "@
     # ── bootstrap 协议注入（草案 v3.1：state.json 含 onboarding/baseline 时启用）──
     try {

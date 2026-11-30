@@ -38,3 +38,6 @@ Write-Host "  Layer 0: $( if ($l0 -eq 0) {'PASS'} else {'FAIL'} )" -ForegroundCo
 Write-Host "  Layer 1: 请按引导手动验证" -ForegroundColor Yellow
 Write-Host "  Layer 2: 请按引导手动验证" -ForegroundColor Yellow
 Write-Host "============================================`n" -ForegroundColor Cyan
+
+# 退出码必须反映 Layer0 结果：验收方（门童/工具人/CI）据此判定，不能只看打印
+exit $l0

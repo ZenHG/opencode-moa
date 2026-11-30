@@ -148,6 +148,21 @@ $routerPerm = Get-AgentPerm "门童"
 Check "门童 no subagent deny (must reach 21 agents)" (@($routerPerm | Where-Object { $_.action -eq 'subagent' -and $_.effect -eq 'deny' }).Count -eq 0)
 Check "门童 read=deny" (@($routerPerm | Where-Object { $_.action -eq 'read' -and $_.effect -eq 'deny' }).Count -eq 1)
 
+Write-Host "`n=== verify-first 规则（声明项必须有断言）===" -ForegroundColor Yellow
+$routerRaw2 = Get-Content (Join-Path $agentDir "门童.md") -Raw -Encoding utf8
+Check "门童 含 verify-first 段" ($routerRaw2 -match '## 验证优先（verify-first）')
+Check "门童 判据取 state.json 的 repro" ($routerRaw2 -match 'repro' -and $routerRaw2 -match 'state\.json')
+Check "门童 通过判据 = exit=0 且 FAIL: 0" ($routerRaw2 -match 'exit=0' -and $routerRaw2 -match 'FAIL: 0')
+Check "门童 无人值守失败不升级" ($routerRaw2 -match '无人值守（LongLoop）→ 不升级')
+Check "门童 留痕 gate= 日志" ($routerRaw2 -match 'gate=<')
+$toolRaw = Get-Content (Join-Path $agentDir "工具人.md") -Raw -Encoding utf8
+Check "工具人 回传 exit= 与汇总行" ($toolRaw -match 'exit=<退出码>' -and $toolRaw -match '汇总行')
+Check "工具人 禁止把没跑写成通过" ($toolRaw -match '禁止把「命令没跑」写成「通过」')
+$loopRaw = Get-Content (Join-Path $base 'longloop/long-loop.ps1') -Raw -Encoding utf8
+Check "long-loop 含 verify-first 与失败不升级" ($loopRaw -match '验证优先（verify-first）' -and $loopRaw -match '验证失败不升级')
+$runAllRaw = Get-Content (Join-Path $base '.opencode/tests/run-all.ps1') -Raw -Encoding utf8
+Check "run-all 退出码反映 Layer0" ($runAllRaw -match 'exit \$l0')
+
 
 Write-Host "`n=== Install script consistency ===" -ForegroundColor Yellow
 $installPs1 = Join-Path $base "install.ps1"
