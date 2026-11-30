@@ -369,3 +369,15 @@ Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Gr
 Write-Host "==============================`n" -ForegroundColor Yellow
 
 exit ($fail -gt 0)
+Write-Host "`n=== 收敛验收口径（§5 声明项）===" -ForegroundColor Yellow
+Check "门童 冲突双向（非空必开/为空不开）" ($routerRaw2 -match 'conflicts` 非空且 `resolved=false` → 必开三视角' -and $routerRaw2 -match 'conflicts` 为空 → 不开')
+Check "门童 失败归因 unverifiable/unknown" ($routerRaw2 -match 'unverifiable' -and $routerRaw2 -match 'unknown')
+Check "门童 pass^k 分母只含 pass" ($routerRaw2 -match 'pass\^k')
+foreach ($n in @('旗舰·融合','中级·融合','融合·保底')) {
+    $r = Get-Content (Join-Path $agentDir "$n.md") -Raw -Encoding utf8
+    Check "$n 产出 evidence_roots 与 parsed" ($r -match 'evidence_roots' -and $r -match 'parsed')
+}
+Check "旗舰·质检 证书含 unknown 逃生口" ($qaRaw -match 'unknown')
+Write-Host "`n=== verify-first 强制委派 ===" -ForegroundColor Yellow
+Check "门童 必须派工具人（禁止让用户跑）" ($routerRaw2 -match '必须\*\*派 @工具人' -and $routerRaw2 -match '禁止\*\*让用户在终端跑')
+Check "门童 exit=denied → blockers" ($routerRaw2 -match 'exit=denied')
