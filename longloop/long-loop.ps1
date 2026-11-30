@@ -1,9 +1,10 @@
 #requires -Version 7
 # long-loop.ps1 — 长程自完善循环驱动脚本
 # 用法: pwsh longloop/long-loop.ps1 -Goal "目标文本" [-Dir <项目根>] [-Agent 门童] [-IntervalSec 180] [-MaxIterations 0] [-MaxHours 0] [-RunOnce] [-DryRun]
-# 桌面版模式（推荐）: 先 `opencode serve --port 4096`（设 OPENCODE_SERVER_PASSWORD），再 -ServerPort 4096 -ServerPassword <密码> 连接；
+# 桌面版模式（推荐）: 先 `opencode serve --port 4096`（设 OPENCODE_PASSWORD），再 -ServerPort 4096 -ServerPassword <密码> 连接；
 #   桌面版 Settings → Servers → Add server 填同一 URL/密码，即可在桌面版 UI 实时查看循环会话。或 -SpawnServer 让脚本自动起服务。
 # 独立模式: 不带 -Server* 参数 = 每轮独立 opencode run（无共享 server）
+# V2 差异: 用户名恒为 opencode（无 OPENCODE_SERVER_USERNAME）；密码用 OPENCODE_PASSWORD；run 用 --server 连、目录走位置参数、--log-level 小写
 # 状态唯一事实源: <Dir>/.moa/longloop/state.json + 足迹.md（由 agent 维护，脚本只更新脚本字段）
 
 param(
@@ -86,8 +87,8 @@ function Set-StateProp {
 
 function Test-ServerHealth {
     param([string]$Url, [string]$Password)
+    # V2 实测：/app 带认证返回 200；注意 /app 无认证也返回 200，故本检查只证明进程存活，不证明认证生效
     try {
-        $u = [uri]$Url
         $auth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("opencode:$Password"))
         $r = Invoke-WebRequest -Uri "$Url/app" -Headers @{ Authorization = "Basic $auth" } -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
         return $r.StatusCode -eq 200
@@ -117,7 +118,7 @@ function Start-LoopServer {
     }
     $script:serverPort = $port
     Write-Host "启动 opencode server (127.0.0.1:$port)…" -ForegroundColor Yellow
-    $serverArgs = @("serve", "--port", "$port", "--hostname", $ServerHostname, "--log-level", "ERROR")
+    $serverArgs = @("serve", "--port", "$port", "--hostname", $ServerHostname, "--log-level", "error")
     $ext = [System.IO.Path]::GetExtension($script:opencode).ToLowerInvariant()
     $launchArgs = @()
     if ($ext -eq ".ps1") { $launchArgs = @("pwsh", "-NoProfile", "-File", $script:opencode) + $serverArgs }
@@ -208,14 +209,18 @@ E. 预审边界（软墙）：roadmap 耗尽后仍可生成新候选假设，但
     if ($N -eq 1 -and $script:goalText) {
         $prompt += "`n本轮目标：$($script:goalText)（目标全文在 state.json 的 goal 字段）。"
     }
-    Write-Host "  [run] opencode --agent $Agent --dir $Dir" -ForegroundColor Gray
+    $runArgs = @("run", "--agent", $Agent, "--log-level", "error")
+    if ($script:serverUrl) { $runArgs += @("--server", $script:serverUrl) }
+    $runArgs += @("--", "$Dir", $prompt)
+    Write-Host "  [run] opencode $($runArgs -join ' ')" -ForegroundColor Gray
     # 不传 --title：由 opencode 的 title agent 基于首句自动生成智能标题（如「执行 t2：改写 round2」）
-    # .ps1 shim（npm 全局）直接 & 调用受 ExecutionPolicy 限制，统一走 pwsh -NoProfile -File（与 SpawnServer 分支一致）
+    # V2：目录是位置参数（无 --dir），--print-logs 是布尔 flag（不能 =false），日志级别用小写枚举
+    # .ps1 shim 直接 & 调用受 ExecutionPolicy 限制，统一走 pwsh -NoProfile -File（与 SpawnServer 分支一致）
     $ext = [System.IO.Path]::GetExtension($script:opencode).ToLowerInvariant()
     if ($ext -eq ".ps1") {
-        $out = & pwsh -NoProfile -File $script:opencode run --agent $Agent --dir $Dir --print-logs=false --log-level ERROR -- $prompt 2>&1
+        $out = & pwsh -NoProfile -File $script:opencode @runArgs 2>&1
     } else {
-        $out = & $script:opencode run --agent $Agent --dir $Dir --print-logs=false --log-level ERROR -- $prompt 2>&1
+        $out = & $script:opencode @runArgs 2>&1
     }
     $code = $LASTEXITCODE
     $text = ($out | Out-String).Trim()
@@ -280,10 +285,10 @@ if (-not $opencode) {
 $script:serverUrl = ""
 if ($ServerPort -gt 0) {
     if (-not $ServerPassword) { Write-Host "-ServerPort 需要同时提供 -ServerPassword。" -ForegroundColor Red; exit 1 }
-    # 凭据须在 serve 子进程启动前设置（否则 serve 无认证，健康检查失败）
+    # 凭据须在 serve 子进程启动前设置（否则 serve 无认证）
+    # V2：用户名恒为 opencode（OPENCODE_SERVER_USERNAME 已移除），密码用 OPENCODE_PASSWORD
     $env:OPENCODE_SERVER_HOSTNAME = $ServerHostname
-    $env:OPENCODE_SERVER_PASSWORD = $ServerPassword
-    $env:OPENCODE_SERVER_USERNAME = "opencode"
+    $env:OPENCODE_PASSWORD = $ServerPassword
     $script:serverPort = $ServerPort
     $script:serverUrl = "http://${ServerHostname}:${ServerPort}"
     if (Test-ServerHealth $script:serverUrl $ServerPassword) {
@@ -296,8 +301,7 @@ if ($ServerPort -gt 0) {
         else { Write-Host "无法连接 $($script:serverUrl)。请先启动 server（opencode serve --port $ServerPort），或加 -SpawnServer 让脚本自动启动。" -ForegroundColor Red }
         exit 1
     }
-    # CLI 客户端（opencode run）用的端口：SpawnServer 自动顺延后用协商端口
-    $env:OPENCODE_PORT = "$($script:serverPort)"
+    # V2：CLI 客户端用 --server 连（OPENCODE_PORT 不再使用），SpawnServer 自动顺延后用协商端口
 }
 if (-not (Test-Path $StateDir)) { New-Item -ItemType Directory -Path $StateDir -Force | Out-Null }
 
