@@ -224,6 +224,13 @@ E. 预审边界（软墙）：roadmap 耗尽后仍可生成新候选假设，但
         $out = & $script:opencode @runArgs 2>&1
     }
     $code = $LASTEXITCODE
+    # 额度/认证失败识别：明确停轮并给可操作提示，不静默重试
+    if ($code -ne 0 -and ($text -match 'quota|rate.?limit|insufficient|401|403|unauthorized|forbidden')) {
+        Write-Host "  [stop] 额度或认证失败（$($text -split "`n" | Select-Object -First 1)）" -ForegroundColor Red
+        Write-Host "  -> 检查 opencode auth / Go 额度；本轮不记 done、不换任务空转。" -ForegroundColor Yellow
+        New-LogLine "round $N STOP quota/auth exit=$code"
+        break
+    }
     $text = ($out | Out-String).Trim()
     if ($code -ne 0) {
         New-LogLine "round $N FAILED exit=$code"

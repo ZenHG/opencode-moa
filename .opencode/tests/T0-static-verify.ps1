@@ -217,7 +217,7 @@ Check "global * ask" (@($oc.permissions | Where-Object { $_.action -eq '*' -and 
 Check "shell * ask" (@($oc.permissions | Where-Object { $_.action -eq 'shell' -and $_.resource -eq '*' -and $_.effect -eq 'ask' }).Count -eq 1)
 $permRules = @($oc.permissions)
 $shellAllow = @($permRules | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'allow' } | ForEach-Object { $_.resource })
-foreach ($k in @('git status *','git diff *','git log *','grep *','rg *','ls *','Get-ChildItem *','Get-Content *','Select-String *','cd *','npm run test *','npm run build *','pwsh .opencode/tests/*','*$env:TEMP*','*$env:TMP*','*/tmp/*')) {
+foreach ($k in @('git status *','git diff *','git log *','grep *','rg *','ls *','Get-ChildItem *','Get-Content *','Select-String *','cd *','npm run test *','npm run build *','pwsh .opencode/tests/*')) {
     Check "shell allow: $k" ($shellAllow -contains $k)
 }
 foreach ($k in @('rm *','del *','Remove-Item *','rd *','rmdir *')) {
@@ -234,6 +234,8 @@ foreach ($pat in $denyBackstop) {
     if ($hit -ne 1) { $denyMiss += $pat }
 }
 Check "destructive deny backstop present (missing: $($denyMiss -join ','))" ($denyMiss.Count -eq 0)
+Check "shell 无 TEMP/TMP 子串 allow（防任意执行）" ((@($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -like '*TEMP*' }).Count -eq 0) -and (@($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -like '*/tmp/*' }).Count -eq 0))
+Check "shell env 读取 deny + 路径穿越/--pre deny" ((@($permRules | Where-Object { $_.action -eq 'shell' -and $_.resource -like '*env*' -and $_.effect -eq 'deny' }).Count -ge 2) -and (@($permRules | Where-Object { $_.resource -eq 'pwsh *..*' -and $_.effect -eq 'deny' }).Count -eq 1) -and (@($permRules | Where-Object { $_.resource -eq 'rg *--pre*' -and $_.effect -eq 'deny' }).Count -eq 1))
 Check "experimental.subagent_depth = 2" ($oc.experimental.subagent_depth -eq 2)
 Check "experimental.todo = true" ($oc.experimental.todo -eq $true)
 Check "compaction.buffer = 15000" ($oc.compaction.buffer -eq 15000)
@@ -370,9 +372,8 @@ Write-Host "`n==============================" -ForegroundColor Yellow
 Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
 Write-Host "==============================`n" -ForegroundColor Yellow
 
-exit ($fail -gt 0)
 Write-Host "`n=== 收敛验收口径（§5 声明项）===" -ForegroundColor Yellow
-Check "门童 冲突双向（非空必开/为空不开）" ($routerRaw2 -match 'conflicts` 非空且 `resolved=false` → 必开三视角' -and $routerRaw2 -match 'conflicts` 为空 → 不开')
+Check "门童 冲突双向（可解析根才开）" ($routerRaw2 -match '两侧 evidence_root 均可解析' -and $routerRaw2 -match '全部条目至少一侧根不可解析 → 不开')
 Check "门童 失败归因 unverifiable/unknown" ($routerRaw2 -match 'unverifiable' -and $routerRaw2 -match 'unknown')
 Check "门童 pass^k 分母只含 pass" ($routerRaw2 -match 'pass\^k')
 foreach ($n in @('旗舰·融合','中级·融合','融合·保底')) {
@@ -384,4 +385,25 @@ Write-Host "`n=== verify-first 强制委派 ===" -ForegroundColor Yellow
 Check "门童 优先派工具人 + 无法委派须记 blockers" ($routerRaw2 -match '优先\*\*派 @工具人' -and $routerRaw2 -match 'failure_type=permission')
 Check "门童 exit=denied → blockers" ($routerRaw2 -match 'exit=denied')
 
-Check "旗舰·质检 不再自评（无置信度评分/无通过-打回一句话判定）" ((-not ( -match '置信度评分')) -and (-not ( -match '输出: 通过 / 有条件通过')))
+Check "旗舰·质检 不再自评（无置信度评分/无通过-打回一句话判定）" ((-not ($qaRaw -match '置信度评分')) -and (-not ($qaRaw -match '输出: 通过 / 有条件通过')))
+
+
+
+
+Write-Host "`n=== 查缺补漏回归（2026-11-30 三路审查）===" -ForegroundColor Yellow
+$srvRaw = Get-Content (Join-Path $base 'longloop/server.js') -Raw -Encoding utf8
+Check "server.js 拒绝零交付收官（0 done 不得 finished）" ($srvRaw -match '拒绝收官：0 个 done')
+Check "server.js 足迹标题匹配放宽（## 执行 t1 可命中）" ($srvRaw -match 'head\[1\]\.match\(new RegExp')
+Check "server.js roadmap_update 支持补 repro" ($srvRaw -match 'if \(args\.repro !== undefined\)')
+Check "门童 冲突双向按可解析根判定" ($routerRaw2 -match '两侧 evidence_root 均可解析')
+Check "门童 路由不再输出 confidence 死字段" (-not ($routerRaw2 -match 'confidence=<'))
+Check "融合层不再有 0.7 置信度惩罚" ((Get-Content (Join-Path $agentDir '中级·融合.md') -Raw) -notmatch '0\.7')
+Check "质检不再有 85/60 分数阈值" (-not ($qaRaw -match '≥ 85'))
+Check "matrix 不再列已删的 置信度评估" ((Get-Content (Join-Path $base '.opencode/tests/agent-protocol-matrix.json') -Raw) -notmatch '置信度评估')
+Check "long-loop 识别额度/认证失败并停轮" ((Get-Content (Join-Path $base 'longloop/long-loop.ps1') -Raw) -match 'quota/auth')
+$t0Path = $PSCommandPath
+$exitLine = (Get-Content $t0Path | Select-String -Pattern '^exit \(\$fail -gt 0\)$' | Select-Object -Last 1).LineNumber
+$lastCheck = (Get-Content $t0Path | Select-String -Pattern '^Check ' | Select-Object -Last 1).LineNumber
+Check "T0 断言在 exit 之前（无死码）" ($exitLine -gt $lastCheck)
+
+exit ($fail -gt 0)

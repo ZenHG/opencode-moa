@@ -20,9 +20,8 @@
     "前端·还原": { "protocol": ["---红线---"], "conditional": [] },
     "前端·总工": { "protocol": ["---最终代码---"], "conditional": [] },
     "残差提取": { "protocol": [ "---断言与证据根---" ], "conditional": [] },
-    "置信度评估": { "protocol": ["---置信度报告---", "---处置建议---"], "conditional": [] },
     "闪电侠": { "protocol": ["---红线---"], "conditional": [] },
-    "门童": { "protocol": [], "conditional": [], "inline": ["\\[Stage: 工具层→意见层→融合层→执行层\\]", "\\[Pipeline\\]"] },
+    "门童": { "protocol": ["---闸门---"], "conditional": [], "inline": ["\\[Stage: 工具层→意见层→融合层→执行层\\]", "\\[Pipeline\\]"] },
     "工具人": { "protocol": [], "conditional": [] },
     "工具人-mimo": { "protocol": [], "conditional": [] },
     "视觉翻译": { "protocol": [], "conditional": [] }

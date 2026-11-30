@@ -63,10 +63,11 @@ function matchFootprintBlock(text, id) {
   const out = [];
   let inBlock = false;
   for (const ln of lines) {
-    const head = ln.match(/^## (\S+)/);
+    const head = ln.match(/^##\s+(\S+)/);
     if (head) {
       if (inBlock) break;
-      if (head[1] === id) { inBlock = true; continue; }
+      const m = head[1].match(new RegExp("(^|\\b)" + id + "(\\b|$)"));
+      if (m) { inBlock = true; continue; }
       continue;
     }
     if (inBlock) out.push(ln);
@@ -124,6 +125,7 @@ const tools = [
         id: { type: "string", description: "任务 id（如 t1）" },
         status: { type: "string", enum: VALID_STATUS },
         note: { type: "string", description: "进度现场：做到哪/下一步/验证结果" },
+        repro: { type: "string", description: "完成判据（可后补）：验收命令或可复现描述。自然语言 repro 会直接导致 verify-first 判 nocmd" },
       },
       required: ["id"], additionalProperties: false,
     },
@@ -146,7 +148,7 @@ const tools = [
   },
   {
     name: "moa_blockers_resolve",
-    description: "移除拦路虎（用户答复或已解决）。移除后若全部任务 done/blocked 且 blockers 空，应置 finished。",
+    description: "移除拦路虎（用户答复或已解决）。移除后若全部任务 done/blocked 且 blockers 空，可置 finished——但 0 个 done 会被 moa_finish 拒绝（防零交付收官）。",
     inputSchema: {
       type: "object",
       properties: { index: { type: "number", description: "blockers 数组下标" } },
@@ -222,6 +224,7 @@ function callTool(name, args) {
         if (!t) throw new Error(`任务 ${args.id} 不存在`);
         if (args.status) t.status = args.status;
         if (args.note !== undefined) t.note = args.note;
+        if (args.repro !== undefined) { t.repro = args.repro; }
         writeState(s);
         return ok(`已更新 ${args.id}: status=${t.status}`);
       });
@@ -278,6 +281,10 @@ function callTool(name, args) {
         if (s.blockers.length > 0) throw new Error(`拒绝收官：仍有 ${s.blockers.length} 个未决拦路虎`);
         // Evidence-gated Done（P0-4）：done 任务必须可溯源证据；note 含 legacy 的历史条目豁免
         const done = s.roadmap.filter((t) => t.status === "done");
+        // 假收官防护：全 blocked 且无 blockers = 零交付，不得 finished
+        if (done.length === 0 && s.roadmap.length > 0) {
+          throw new Error("拒绝收官：0 个 done（全部 blocked）→ 零交付不算完成。先恢复至少一个 done，或保留 blockers 等用户。");
+        }
         const footprint = fs.existsSync(footprintFile) ? fs.readFileSync(footprintFile, "utf8") : "";
         const missing = [];
         for (const t of done) {
