@@ -482,6 +482,7 @@ if ($shEmb) {
   Check "install.sh 内嵌 agents 数 = $repoAgents (实 $(@($e2.agents.PSObject.Properties).Count))" (@($e2.agents.PSObject.Properties).Count -eq $repoAgents)
   Check "install.sh 内嵌 models 数 = $repoModels (实 $(@($e2.providers.'opencode-go'.models.PSObject.Properties).Count))" (@($e2.providers.'opencode-go'.models.PSObject.Properties).Count -eq $repoModels)
 } else { Check "install.sh 内嵌配置可提取" $false }
+Check "门童 输出协议合并为单一 ---闸门--- 节（含 stage/pipeline）" ($routerRaw2 -match '只有一个\*\*输出节' -and $routerRaw2 -match '(?m)^stage:' -and $routerRaw2 -match '(?m)^pipeline:')
 Write-Host "  PASS: $pass  FAIL: $fail" -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Red'})
 Write-Host "==============================`n" -ForegroundColor Yellow
 

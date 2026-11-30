@@ -21,7 +21,7 @@
     "前端·总工": { "protocol": ["---最终代码---"], "conditional": [] },
     "残差提取": { "protocol": [ "---断言与证据根---" ], "conditional": [] },
     "闪电侠": { "protocol": ["---红线---"], "conditional": [] },
-    "门童": { "protocol": ["---闸门---"], "conditional": [], "inline": ["\\[Stage: 工具层→意见层→融合层→执行层\\]", "\\[Pipeline\\]"] },
+    "门童": { "protocol": ["---闸门---"], "conditional": [], "inline": ["stage: <", "pipeline: mode="] },
     "工具人": { "protocol": [], "conditional": [] },
     "工具人-mimo": { "protocol": [], "conditional": [] },
     "视觉翻译": { "protocol": [], "conditional": [] }
