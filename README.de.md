@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -17,7 +17,7 @@
 
 > strukturierte Ausgabe, Grenz-Akzeptanzkriterien, Anti-Betrug, Auto-Routing. Siehe [CHANGELOG](CHANGELOG.md).
 
-> **Ein Einstiegspunkt für Gespräche, 22 spezialisierte Modelle, die automatisch zusammenarbeiten. Einfache Aufgaben nutzen Flash (günstig), komplexe Aufgaben rufen das Flaggschiff (teuer) auf. Kostenreduktion um bis zu ~90% (im Vergleich zu allem Flaggschiff), wenn einfache Aufgaben die Arbeitslast dominieren und Flaggschiff-Aufrufe minimiert werden — tatsächliche Einsparungen hängen von der Aufgabenmischung ab; die Codequalität ist signifikant gestiegen.**
+> **Ein Einstiegspunkt für Gespräche, 21 spezialisierte Modelle, die automatisch zusammenarbeiten. Einfache Aufgaben nutzen Flash (günstig), komplexe Aufgaben rufen das Flaggschiff (teuer) auf. Kostenreduktion um bis zu ~90% (im Vergleich zu allem Flaggschiff), wenn einfache Aufgaben die Arbeitslast dominieren und Flaggschiff-Aufrufe minimiert werden — tatsächliche Einsparungen hängen von der Aufgabenmischung ab; die Codequalität ist signifikant gestiegen.**
 
 <!-- ARCH-IMG -->
 ![OpenCode MoA Architektur](.github/moa-arch.png)
@@ -25,7 +25,7 @@
 
 OpenCode MoA ist ein Konfigurationspaket für Mixture of Agents für OpenCode. Es ermöglicht mehreren Modellen, **gleichzeitig über dasselbe Problem nachzudenken**, und dann in eine Ausgabewertung zu fusionieren, die ein einzelnes Modell nicht erreichen kann. Sie müssen keine Werkzeuge wechseln, keinen Code schreiben oder ein API-Kontingent haben — legen Sie einfach die Dateien in Ihr Projekt und starten Sie OpenCode neu.
 
-**22 Agenten · 5 Befehle · 3 Fähigkeiten · 30-Sekunden-Bereitstellung**
+**21 Agenten · 5 Befehle · 3 Fähigkeiten · 30-Sekunden-Bereitstellung**
 
 ---
 
@@ -65,7 +65,7 @@ Drei unabhängige Pläne von drei verschiedenen Modellen bilden natürlich eine 
 
 | Anforderung          | Überprüfungsbefehl                | Hinweise                                                                                                                                                                                                 |
 | -------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCode installiert  | `opencode --version`              | **>= 1.3.4** (Agentenebene `reasoningEffort`/`hidden`/`task` Unterstützung; `openai-compatible` Anbieter überträgt das Denken transparent, kein `forceReasoning` nötig), [installieren](https://opencode.ai/install) |
+| OpenCode installiert  | `opencode --version`              | **V2 (>= 2.0)** (V2-natives `permissions`-Array / `agents` / Modell-Varianten; `openai-compatible` Anbieter überträgt das Denken transparent, kein `forceReasoning` nötig), [installieren](https://opencode.ai/v2/install) |
 | OpenCode Go-Plan     | opencode.ai Konsole               | [Abonnieren](https://opencode.ai/auth), erster Monat $5, danach $10/Monat                                                                                                                                 |
 | Git installiert       | `git --version`                   | Wird verwendet, um das Repository zu klonen                                                                                                                                                             |
 | OpenCode Go API Schlüssel | erstellt in opencode.ai Konsole | Erstellt in der Zen-Konsole (opencode.ai)                                                                                                                                                               |
@@ -104,7 +104,7 @@ Drei unabhängige Pläne von drei verschiedenen Modellen bilden natürlich eine 
 1. Klonen Sie das Repository: `git clone https://github.com/ZenHG/opencode-moa.git`
 2. In OpenCode (in Ihrem Projekt geöffnet), senden Sie:
 
-> Stellen Sie alle 22 Agenten, 5 Befehle und 3 Fähigkeiten aus dem opencode-moa-Repository im aktuellen Projekt bereit
+> Stellen Sie alle 21 Agenten, 5 Befehle und 3 Fähigkeiten aus dem opencode-moa-Repository im aktuellen Projekt bereit
 
 3. Die KI liest die echten Quelldateien (`.opencode/`, `opencode.json`) und erstellt automatisch alle Dateien. **Starten Sie OpenCode neu**, wenn Sie fertig sind.
 
@@ -142,7 +142,7 @@ MoA ist eine **generische Vorlage** — jedes Modell eines Agenten ist nur eine 
 model: opencode-go/<model-id>
 ```
 
-Um ein Modell zu wechseln, bearbeiten Sie diese eine Zeile in `.opencode/agents/<agent>.md` zu einer beliebigen `provider/model-id`, auf die Sie Zugriff haben (z. B. `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4-flash`). Keine Neuinstallation erforderlich. Mischen und anpassen nach Belieben — die Vorlage bindet Sie an nichts.
+Um ein Modell zu wechseln, bearbeiten Sie diese eine Zeile in `.opencode/agents/<agent>.md` zu einer beliebigen `provider/model-id`, auf die Sie Zugriff haben (z. B. `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4.1-flash`). Keine Neuinstallation erforderlich. Mischen und anpassen nach Belieben — die Vorlage bindet Sie an nichts.
 
 ### Methode 3: Manuelle Installation
 
@@ -250,7 +250,7 @@ Verhindert, dass Implementierungsagenten Abkürzungen nehmen: Baseline-Nicht-Reg
 
 
 
-## 22 Agenten
+## 21 Agenten
 
 > Der englische Name ist die logische Rolle; das Chinesische in Klammern ist der **exakte Dateiname** unter `.opencode/agents/` — du rufst sie mit `@` auf (z.B. `@门童`).
 
@@ -312,6 +312,11 @@ Prüfskripte unter `.opencode/tests/`: Schicht 0 automatisch (T0 statisch / T1 R
 | Dokument | Inhalt |
 | ---- | ---- |
 | [docs/README-details.md](docs/README-details.md) | Ausfalltoleranz-Design · Kosten · Sicherheit · Verifikation · FAQ |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 ## Contributing
@@ -324,4 +329,3 @@ PRs und Issues sind willkommen. Siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE) · [OpenCode MoA](https://github.com/ZenHG/opencode-moa)
-

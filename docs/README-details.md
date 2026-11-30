@@ -242,7 +242,7 @@ xcopy opencode-moa\.opencode .\.opencode /E /I /Y
 A: Yes. Use Method 1 (AI auto-deploy) or Method 3 (manual config merge).
 
 **Q: How do I install on the desktop app?**
-A: Method 1 is most convenient — clone the repo (`git clone https://github.com/ZenHG/opencode-moa.git`), then tell the AI in OpenCode to deploy all 22 agents from the `opencode-moa` repo into the current project. Methods 2/3 require operating in a terminal (CMD/PowerShell/Terminal) first.
+A: Method 1 is most convenient — clone the repo (`git clone https://github.com/ZenHG/opencode-moa.git`), then tell the AI in OpenCode to deploy all 21 agents from the `opencode-moa` repo into the current project. Methods 2/3 require operating in a terminal (CMD/PowerShell/Terminal) first.
 
 ### Usage
 
@@ -263,7 +263,7 @@ A: Just change the agent's `model` field:
 
 ```yaml
 # .opencode/agents/mid-eng.md
-model: opencode-go/deepseek-v4-flash
+model: opencode-go/deepseek-v4.1-flash#t0.3-high
 ```
 
 **Q: Can I delete the repo after deploying?**

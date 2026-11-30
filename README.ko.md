@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -25,7 +25,7 @@
 
 OpenCode MoA는 OpenCode를 위한 에이전트 혼합 구성 패키지입니다. 여러 모델이 **동시에 같은 문제에 대해 생각**한 다음, 단일 모델이 도달할 수 없는 출력 품질로 융합됩니다. 도구를 전환하거나 코드를 작성하거나 API 할당량을 가질 필요가 없습니다 — 파일을 프로젝트에 드롭하고 OpenCode를 재시작하기만 하면 됩니다.
 
-**22개의 에이전트 · 5개의 명령어 · 3개의 기술 · 30초 배포**
+**21개의 에이전트 · 5개의 명령어 · 3개의 기술 · 30초 배포**
 
 ---
 
@@ -67,7 +67,7 @@ You: help me design a message queue solution
 
 | 요구 사항            | 확인 명령어                  | 비고                                                                                                                                                                                                 |
 | ------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCode 설치됨     | `opencode --version`         | **>= 1.3.4** (에이전트 수준 `reasoningEffort`/`hidden`/`task` 지원; `openai-compatible` 제공자는 추론을 투명하게 전달하며, `forceReasoning` 필요 없음), [설치](https://opencode.ai/install) |
+| OpenCode 설치됨     | `opencode --version`         | **V2 (>= 2.0)** (V2 네이티브 `permissions` 배열 / `agents` / 모델 variant; `openai-compatible` 제공자는 추론을 투명하게 전달하며, `forceReasoning` 필요 없음), [설치](https://opencode.ai/v2/install) |
 | OpenCode Go 요금제  | opencode.ai 콘솔            | [구독](https://opencode.ai/auth), 첫 달 $5, 이후 $10/월                                                                                                                                         |
 | Git 설치됨         | `git --version`              | 레포를 클론하는 데 사용됩니다.                                                                                                                                                                     |
 | OpenCode Go API 키  | opencode.ai 콘솔에서 생성됨 | Zen 콘솔(opencode.ai)에서 생성됨                                                                                                                                                                   |
@@ -107,7 +107,7 @@ You: help me design a message queue solution
 1. 리포지토리 클론: `git clone https://github.com/ZenHG/opencode-moa.git`
 2. OpenCode(현재 프로젝트)에서 전송:
 
-> 이 리포지토리에서 22개의 에이전트, 5개의 명령어 및 3개의 기술을 현재 프로젝트에 배포합니다.
+> 이 리포지토리에서 21개의 에이전트, 5개의 명령어 및 3개의 기술을 현재 프로젝트에 배포합니다.
 
 3. AI가 리포지토리의 `.opencode/`와 `opencode.json` 실제 소스 파일을 직접 읽고 모든 파일을 자동으로 생성합니다. **완료되면 OpenCode를 재시작하세요.**
 
@@ -145,7 +145,7 @@ MoA는 **일반 템플릿**입니다 — 각 에이전트의 모델은 변경할
 model: opencode-go/<model-id>
 ```
 
-모델을 교체하려면, `.opencode/agents/<agent>.md`에서 해당 한 줄을 접근할 수 있는 `provider/model-id`로 편집하세요 (예: `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4-flash`). 재설치가 필요 없습니다. 자유롭게 혼합하고 매치하세요 — 템플릿은 여러분을 구속하지 않습니다.
+모델을 교체하려면, `.opencode/agents/<agent>.md`에서 해당 한 줄을 접근할 수 있는 `provider/model-id`로 편집하세요 (예: `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4.1-flash`). 재설치가 필요 없습니다. 자유롭게 혼합하고 매치하세요 — 템플릿은 여러분을 구속하지 않습니다.
 
 ### 방법 3: 수동 설치
 
@@ -312,6 +312,11 @@ pwsh .opencode/tests/run-all.ps1
 | 문서 | 내용 |
 | ---- | ---- |
 | [docs/README-details.md](docs/README-details.md) | 내결함성 설계 · 비용 · 보안 · 검증 · FAQ |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 ## 기여
@@ -324,4 +329,3 @@ PR 및 이슈를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)를 참조�
 ## 라이센스
 
 [MIT](LICENSE) · [OpenCode MoA](https://github.com/ZenHG/opencode-moa)
-

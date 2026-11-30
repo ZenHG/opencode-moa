@@ -245,12 +245,12 @@ xcopy opencode-moa\.opencode .\.opencode /E /I /Y
 A: 可以。用方式一（AI 自动部署）或方式三（手动合并配置）。
 
 **Q: 桌面端怎么装？**
-A: 方式一最方便——克隆仓库（`git clone https://github.com/ZenHG/opencode-moa.git`）后，在 OpenCode 中让 AI 按 `opencode-moa` 仓库把 22 个 agent 全部部署进当前项目。方式二/三需要先在终端（CMD/PowerShell/Terminal）操作。
+A: 方式一最方便——克隆仓库（`git clone https://github.com/ZenHG/opencode-moa.git`）后，在 OpenCode 中让 AI 按 `opencode-moa` 仓库把 21 个 agent 全部部署进当前项目。方式二/三需要先在终端（CMD/PowerShell/Terminal）操作。
 
 ### 使用相关
 
 **Q: 看不到「门童」？**
-A: 见上方「30 秒部署 → 部署成功怎么判断」的三点检查：`opencode.json` 在项目根、`.opencode/agents/` 下 22 个 .md、重启后按 `Tab` 切换（Win 桌面端亦可用 `Ctrl+.`）。
+A: 见上方「30 秒部署 → 部署成功怎么判断」的三点检查：`opencode.json` 在项目根、`.opencode/agents/` 下 21 个 .md、重启后按 `Tab` 切换（Win 桌面端亦可用 `Ctrl+.`）。
 
 **Q: `@工具人`（英文 alias：`@tool-handler`）无响应？**
 A: 确认 `.opencode/agents/工具人.md` 存在且 frontmatter 格式正确；若使用英文命名版本，也可检查 `.opencode/agents/tool-handler.md`。
@@ -266,7 +266,7 @@ A: 修改 agent 的 `model` 字段即可：
 
 ```yaml
 # .opencode/agents/中级·工程.md
-model: opencode-go/deepseek-v4-flash
+model: opencode-go/deepseek-v4.1-flash#t0.3-high
 ```
 
 **Q: 部署后能删掉仓库吗？**

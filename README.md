@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -13,7 +13,7 @@
 
 > 🔄 **LongLoop (24h unattended):** Keep your project iterating for days — no forgetting, no stopping, no repeating. The concierge wakes every round, routes through the full MoA pipeline, and writes progress to disk. One command to run it on your project: **[▶ Get started →](longloop/docs/LongLoop.md)**
 
-> **One conversation entry point, 22 specialized models collaborating automatically. Simple tasks use Flash (cheap), complex tasks call the flagship (expensive). Cost down up to ~90% (vs all-flagship) when simple tasks dominate the workload and flagship calls are minimized — actual savings depend on task mix; code quality significantly up.**
+> **One conversation entry point, 21 specialized models collaborating automatically. Simple tasks use Flash (cheap), complex tasks call the flagship (expensive). Cost down up to ~90% (vs all-flagship) when simple tasks dominate the workload and flagship calls are minimized — actual savings depend on task mix; code quality significantly up.**
 
 > structured output (---section--- markers), 界线 acceptance, anti-cheat, auto-routing. See [CHANGELOG](CHANGELOG.md).
 
@@ -56,7 +56,7 @@ Three independent plans from three different models naturally form a "consensus 
 
 | Requirement        | Notes                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------- |
-| OpenCode **>= 1.3.4** | agent-level `reasoningEffort`/`hidden`/`task` support, [install](https://opencode.ai/install) |
+| OpenCode **V2 (>= 2.0)** | native V2 `permissions` array / `agents` / model variants (`provider/model#variant`), [install](https://opencode.ai/v2/install) |
 | OpenCode Go plan   | [Subscribe](https://opencode.ai/auth), first month $5, then $10/month                           |
 | Git                | used to clone the repo                                                                         |
 | PowerShell 7+ (`pwsh`) | drives LongLoop (`long-loop.ps1`) & `install.ps1` — Windows ships 5.1; **install PS7 via official MSI only** (`winget install Microsoft.PowerShell` — MSI-based — or auto-MSI `powershell -File install.ps1 -InstallPwsh`); **do not use zip builds** (missing installer/PATH handling breaks scripts); macOS `brew install --cask powershell`; Linux see [LongLoop docs](longloop/docs/LongLoop.md) |
@@ -229,6 +229,11 @@ fallback (融合·保底, DeepSeek V4 Pro) — same residual-enhanced fusion, us
 | Doc | Contents |
 | --- | -------- |
 | [docs/README-details.md](docs/README-details.md) | Fault tolerance design · cost model · security · local models · verification · FAQ · maintainer tooling |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 

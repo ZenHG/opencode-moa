@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -17,7 +17,7 @@
 
 > 结构化输出、界线验收、明线/暗线反作弊、自动路由。详见 [CHANGELOG](CHANGELOG.md)。
 
-> **一个对话入口，22 个专业模型自动协作。简单任务用 Flash（便宜），复杂任务才调旗舰（贵）。当简单任务占主导、旗舰调用被显著减少时，成本最高降低约 90%（对比全程旗舰）；实际节省取决于任务结构，代码质量显著提升。**
+> **一个对话入口，21 个专业模型自动协作。简单任务用 Flash（便宜），复杂任务才调旗舰（贵）。当简单任务占主导、旗舰调用被显著减少时，成本最高降低约 90%（对比全程旗舰）；实际节省取决于任务结构，代码质量显著提升。**
 
 <!-- ARCH-IMG -->
 ![OpenCode MoA 架构图](.github/moa-arch-zh.png)
@@ -65,7 +65,7 @@ OpenCode MoA 是 OpenCode 的 Mixture of Agents 配置包。它让多个模型**
 
 | 条件                  | 检查命令                 | 说明                                                                                                                                                          |
 | ------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCode 已安装        | `opencode --version` | **≥ 1.3.4**（agent 级 `reasoningEffort`/`hidden`/`task` 支持；`openai-compatible` provider 原生透传 reasoning，无需 `forceReasoning`），[安装](https://opencode.ai/install) |
+| OpenCode 已安装        | `opencode --version` | **V2（≥ 2.0）**（V2 原生 `permissions` 数组 / `agents` / model variant（`provider/model#variant`）），[安装](https://opencode.ai/v2/install) |
 | OpenCode Go 订阅      | opencode.ai 控制台      | [订阅](https://opencode.ai/auth)，首月 $5，之后 $10/月                                                                                                               |
 | Git 已安装             | `git --version`      | 用于克隆仓库                                                                                                                                                      |
 | OpenCode Go API Key | opencode.ai 控制台创建    | 在 Zen 控制台（opencode.ai）创建                                                                                                                                    |
@@ -141,7 +141,7 @@ MoA 是**通用模板**——每个 agent 的模型只是一个可改的 ID。�
 model: opencode-go/<model-id>
 ```
 
-想换模型，直接改 `.opencode/agents/<agent>.md` 里这一行，换成你有权限的任意 `provider/model-id`（如 `opencode-go/kimi-k2.7-code`、`opencode-go/deepseek-v4-flash`）即可。无需重装。随意组合——模板不绑定任何模型。
+想换模型，直接改 `.opencode/agents/<agent>.md` 里这一行，换成你有权限的任意 `provider/model-id`（如 `opencode-go/kimi-k2.7-code`、`opencode-go/deepseek-v4.1-flash`）即可。无需重装。随意组合——模板不绑定任何模型。
 
 ### 方式三：手动安装
 
@@ -298,6 +298,11 @@ rm -rf your-project/.moa/
 | 文档 | 内容 |
 | ---- | ---- |
 | [docs/README-details.zh.md](docs/README-details.zh.md) | 容错设计 · 成本模型 · 安全 · 本地模型 · 验证 · 常见问题 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 
@@ -321,4 +326,3 @@ pwsh .opencode/tests/run-all.ps1
 ## License
 
 [MIT](LICENSE) · [OpenCode MoA](https://github.com/ZenHG/opencode-moa)
-

@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -25,7 +25,7 @@
 
 OpenCode MoA es un paquete de configuración de Mezcla de Agentes para OpenCode. Permite que múltiples modelos **piensen sobre el mismo problema simultáneamente**, luego se fusionen en una calidad de salida que un solo modelo no puede alcanzar. No necesitas cambiar de herramientas, escribir código o tener un cupo de API — solo coloca los archivos en tu proyecto y reinicia OpenCode.
 
-**22 agentes · 5 comandos · 3 habilidades · despliegue en 30 segundos**
+**21 agentes · 5 comandos · 3 habilidades · despliegue en 30 segundos**
 
 ---
 
@@ -67,7 +67,7 @@ Tres planes independientes de tres modelos diferentes forman naturalmente una es
 
 | Requisito            | Comando de verificación         | Notas                                                                                                                                                                                                  |
 | -------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCode instalado    | `opencode --version`            | **>= 1.3.4** (soporte a nivel de agente `reasoningEffort`/`hidden`/`task`; el proveedor `openai-compatible` pasa razonamiento de forma transparente, no se necesita `forceReasoning`), [instalar](https://opencode.ai/install) |
+| OpenCode instalado    | `opencode --version`            | **V2 (>= 2.0)** (soporte nativo V2 `permissions` / `agents` / variantes de modelo; el proveedor `openai-compatible` pasa razonamiento de forma transparente, no se necesita `forceReasoning`), [instalar](https://opencode.ai/v2/install) |
 | Plan OpenCode Go      | consola opencode.ai             | [Suscribirse](https://opencode.ai/auth), primer mes $5, luego $10/mes                                                                                                                                  |
 | Git instalado         | `git --version`                 | Utilizado para clonar el repositorio                                                                                                                                                                   |
 | Clave API OpenCode Go | creada en consola opencode.ai    | Creada en la consola Zen (opencode.ai)                                                                                                                                                                 |
@@ -107,7 +107,7 @@ Tres planes independientes de tres modelos diferentes forman naturalmente una es
 1. Clona el repositorio: `git clone https://github.com/ZenHG/opencode-moa.git`
 2. En OpenCode (abierto en tu proyecto), envía:
 
-> Desplegar todos los 22 agentes, 5 comandos y 3 habilidades del repositorio opencode-moa en el proyecto actual
+> Desplegar todos los 21 agentes, 5 comandos y 3 habilidades del repositorio opencode-moa en el proyecto actual
 
 3. La IA lee los archivos fuente reales (`.opencode/`, `opencode.json`) y crea todos los archivos automáticamente. **Reinicia OpenCode** cuando termines.
 
@@ -145,7 +145,7 @@ MoA es una **plantilla genérica** — el modelo de cada agente es solo un ID qu
 model: opencode-go/<model-id>
 ```
 
-Para cambiar un modelo, edita esa línea en `.opencode/agents/<agent>.md` a cualquier `provider/model-id` al que tengas acceso (por ejemplo, `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4-flash`). No se necesita reinstalación. Mezcla y combina libremente — la plantilla no te ata a nada.
+Para cambiar un modelo, edita esa línea en `.opencode/agents/<agent>.md` a cualquier `provider/model-id` al que tengas acceso (por ejemplo, `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4.1-flash`). No se necesita reinstalación. Mezcla y combina libremente — la plantilla no te ata a nada.
 
 ### Método 3: instalación manual
 
@@ -312,6 +312,11 @@ Scripts de verificación en `.opencode/tests/`: la Capa 0 es automática (T0 est
 | Documento | Contenido |
 | ---- | ---- |
 | [docs/README-details.md](docs/README-details.md) | Diseño de tolerancia a fallos · costo · seguridad · verificación · FAQ |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 ## Contribuyendo
@@ -324,4 +329,3 @@ Se aceptan PRs e Issues. Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Licencia
 
 [MIT](LICENSE) · [OpenCode MoA](https://github.com/ZenHG/opencode-moa)
-

@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -67,7 +67,7 @@ Trois plans indépendants de trois modèles différents forment naturellement un
 
 | Exigence            | Commande de vérification          | Remarques                                                                                                                                                                                                 |
 | ------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCode installé    | `opencode --version`              | **>= 1.3.4** (support `reasoningEffort`/`hidden`/`task` au niveau de l'agent ; le fournisseur `openai-compatible` passe la réflexion de manière transparente, pas besoin de `forceReasoning`), [installer](https://opencode.ai/install) |
+| OpenCode installé    | `opencode --version`              | **V2 (>= 2.0)** (support `reasoningEffort`/`hidden`/`task` au niveau de l'agent ; le fournisseur `openai-compatible` passe la réflexion de manière transparente, pas besoin de `forceReasoning`), [installer](https://opencode.ai/v2/install) |
 | Plan OpenCode Go     | console opencode.ai               | [S'abonner](https://opencode.ai/auth), premier mois 5 $, puis 10 $/mois                                                                                                                                 |
 | Git installé         | `git --version`                   | Utilisé pour cloner le dépôt                                                                                                                                                                            |
 | Clé API OpenCode Go  | créée dans la console opencode.ai | Créée dans la console Zen (opencode.ai)                                                                                                                                                                  |
@@ -145,7 +145,7 @@ MoA est un **modèle générique** — le modèle de chaque agent est juste un I
 model: opencode-go/<model-id>
 ```
 
-Pour échanger un modèle, éditez cette ligne dans `.opencode/agents/<agent>.md` avec n'importe quel `provider/model-id` auquel vous avez accès (par exemple `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4-flash`). Pas besoin de réinstaller. Mélangez et associez librement — le modèle ne vous lie à rien.
+Pour échanger un modèle, éditez cette ligne dans `.opencode/agents/<agent>.md` avec n'importe quel `provider/model-id` auquel vous avez accès (par exemple `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4.1-flash`). Pas besoin de réinstaller. Mélangez et associez librement — le modèle ne vous lie à rien.
 
 ### Méthode 3 : installation manuelle
 
@@ -312,6 +312,11 @@ Scripts de vérification dans `.opencode/tests/` : la couche 0 est automatique (
 | Document | Contenu |
 | ---- | ---- |
 | [docs/README-details.md](docs/README-details.md) | Conception de tolérance aux pannes · coût · sécurité · vérification · FAQ |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 ## Contribuer
@@ -324,4 +329,3 @@ Les PR et les problèmes sont les bienvenus. Voir [CONTRIBUTING.md](CONTRIBUTING
 ## Licence
 
 [MIT](LICENSE) · [OpenCode MoA](https://github.com/ZenHG/opencode-moa)
-

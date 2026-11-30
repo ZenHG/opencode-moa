@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D1.3.4-orange.svg)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2-orange.svg)](https://opencode.ai)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen.svg)](https://nodejs.org)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](longloop/docs/LongLoop.md)
@@ -17,7 +17,7 @@
 
 > 構造化出力、ライン受け入れ、アンチチート、自動ルーティング。詳細は [CHANGELOG](CHANGELOG.md) を参照してください。
 
-> **1つの会話エントリーポイント、22の専門モデルが自動的にコラボレーション。単純なタスクは Flash（安価）を使用し、複雑なタスクはフラグシップ（高価）を呼び出します。単純なタスクが作業負荷の大部分を占め、フラグシップの呼び出しが最小限に抑えられると、コストは最大で約90%削減されます（全フラグシップと比較）。実際の節約はタスクのミックスに依存し、コードの品質は大幅に向上します。**
+> **1つの会話エントリーポイント、21の専門モデルが自動的にコラボレーション。単純なタスクは Flash（安価）を使用し、複雑なタスクはフラグシップ（高価）を呼び出します。単純なタスクが作業負荷の大部分を占め、フラグシップの呼び出しが最小限に抑えられると、コストは最大で約90%削減されます（全フラグシップと比較）。実際の節約はタスクのミックスに依存し、コードの品質は大幅に向上します。**
 
 <!-- ARCH-IMG -->
 ![OpenCode MoA Architecture](.github/moa-arch.png)
@@ -25,7 +25,7 @@
 
 OpenCode MoAは、OpenCodeのためのエージェントの混合構成パッケージです。複数のモデルが**同じ問題について同時に考える**ことを可能にし、単一のモデルでは到達できない出力品質に融合します。ツールを切り替えたり、コードを書いたり、APIのクォータを持ったりする必要はありません — 単にファイルをプロジェクトにドロップし、OpenCodeを再起動してください。
 
-**22エージェント · 5コマンド · 3スキル · 30秒デプロイ**
+**21エージェント · 5コマンド · 3スキル · 30秒デプロイ**
 
 ---
 
@@ -67,7 +67,7 @@ You: メッセージキューソリューションの設計を手伝ってくだ
 
 | 要件               | チェックコマンド                  | メモ                                                                                                                                                                                                 |
 | ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCodeがインストール済み  | `opencode --version`           | **>= 1.3.4**（エージェントレベルの `reasoningEffort`/`hidden`/`task` サポート; `openai-compatible` プロバイダーが推論を透過的に渡し、`forceReasoning` は不要）、[インストール](https://opencode.ai/install) |
+| OpenCodeがインストール済み  | `opencode --version`           | **V2 (>= 2.0)**（V2 ネイティブの `permissions` 配列 / `agents` / モデル variant; `openai-compatible` プロバイダーが推論を透過的に渡し、`forceReasoning` は不要）、[インストール](https://opencode.ai/v2/install) |
 | OpenCode Goプラン    | opencode.aiコンソール            | [サブスクライブ](https://opencode.ai/auth)、初月$5、その後$10/月                                                                                                                                 |
 | Gitがインストール済み       | `git --version`                | リポジトリをクローンするために使用                                                                                                                                                                                |
 | OpenCode Go APIキー | opencode.aiコンソールで作成 | Zenコンソール（opencode.ai）で作成                                                                                                                                                              |
@@ -145,7 +145,7 @@ MoAは**汎用テンプレート**です — 各エージェントのモデル�
 model: opencode-go/<model-id>
 ```
 
-モデルを入れ替えるには、`.opencode/agents/<agent>.md`のその1行を、アクセス可能な任意の`provider/model-id`に編集します（例: `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4-flash`）。再インストールは不要です。自由に組み合わせてください — テンプレートは何にも縛られません。
+モデルを入れ替えるには、`.opencode/agents/<agent>.md`のその1行を、アクセス可能な任意の`provider/model-id`に編集します（例: `opencode-go/kimi-k2.7-code`, `opencode-go/deepseek-v4.1-flash`）。再インストールは不要です。自由に組み合わせてください — テンプレートは何にも縛られません。
 
 ### メソッド3: 手動インストール
 
@@ -250,7 +250,7 @@ rm -rf your-project/.moa/
 
 実装エージェントが手を抜くのを防ぎます: ベースラインの非回帰、禁止行動（テストのスキップ/モック/削除）、隠れたスポットチェック、実装の差分チェック、ストップロス（アイテムごとに3回のリトライ、回帰時のロールバック）。受け入れ基準テンプレートは `.moa/界线.json` にあります。
 
-## 22 エージェント
+## 21 エージェント
 
 > 英語名は論理的役割であり、中国語（括弧内）は `.opencode/agents/` 下の **正確なファイル名** です — `@` で呼び出します（例: `@门童`）。
 
@@ -312,6 +312,11 @@ pwsh .opencode/tests/run-all.ps1
 | ドキュメント | 内容 |
 | ---- | ---- |
 | [docs/README-details.md](docs/README-details.md) | フォールトトレランス設計 · コスト · セキュリティ · 検証 · FAQ |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing guide · 假绿清单 · 公开面纪律 |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting · 联网与子进程面 |
+| [RELEASING.md](RELEASING.md) | Maintainer release manual · 开源卫生 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Code of conduct |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Third-party notices |
 
 ---
 ## 貢献
@@ -324,4 +329,3 @@ PR と Issues を歓迎します。 [CONTRIBUTING.md](CONTRIBUTING.md) を参照
 ## ライセンス
 
 [MIT](LICENSE) · [OpenCode MoA](https://github.com/ZenHG/opencode-moa)
-
