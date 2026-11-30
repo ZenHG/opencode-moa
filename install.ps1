@@ -134,104 +134,383 @@ if ($oc) {
     Write-Ok "opencode: $($oc.Source)"
 } else {
     Write-Host "  ⚠ 未找到 opencode CLI —— MoA 流水线与 LongLoop 都依赖它驱动每轮会话。" -ForegroundColor Yellow
-    Write-Host "  安装：npm install -g opencode-ai（或 curl -fsSL https://opencode.ai/install | bash）" -ForegroundColor Cyan
+    Write-Host "  安装 V2：curl -fsSL https://opencode.ai/v2/install | bash（Windows 用 Git Bash；官方不支持 Windows 包管理器），装后把 ~/.opencode/bin 加入 PATH" -ForegroundColor Cyan
     Write-Host "  装好后若仍找不到，设置环境变量 OPENCODE_BIN 指向 opencode 可执行文件。" -ForegroundColor Gray
 }
 
 # 2. 合并 opencode.json
 Write-Step "2/3" "合并 opencode.json..."
 
-$moaConfig = @{
-    default_agent = "门童"
-    permission = @{
-        "*" = "ask"
-        bash = @{
-            "*" = "ask"
-            "git status *" = "allow"
-            "git diff *" = "allow"
-            "git log *" = "allow"
-            "grep *" = "allow"
-            "rg *" = "allow"
-            "Select-String *" = "allow"
-            "ls *" = "allow"
-            "Get-ChildItem *" = "allow"
-            "Get-Content *" = "allow"
-            "cd *" = "allow"
-            "npm run *" = "allow"
-            "pwsh .opencode/tests/*" = "allow"
-            '*$env:TEMP*' = "allow"
-            '*$env:TMP*' = "allow"
-            '*/tmp/*' = "allow"
-            "rm *" = "deny"
-            "del *" = "deny"
-            "Remove-Item *" = "deny"
-            "rd *" = "deny"
-            "rmdir *" = "deny"
-        }
-        task = @{
-            "*" = "deny"
-            "工具人" = "allow"
-            "工具人-mimo" = "allow"
-            "闪电侠" = "allow"
-            "视觉翻译" = "allow"
-            "中级·工程" = "allow"
-            "中级·创意" = "allow"
-            "中级·码农" = "allow"
-            "中级·融合" = "allow"
-            "旗舰·架构" = "allow"
-            "旗舰·规划" = "allow"
-            "旗舰·工程" = "allow"
-            "旗舰·融合" = "allow"
-            "旗舰·执行" = "allow"
-            "旗舰·质检" = "allow"
-            "前端·还原" = "allow"
-            "前端·逻辑" = "allow"
-            "前端·动效" = "allow"
-            "前端·总工" = "allow"
-            "融合·保底" = "allow"
-            "残差提取" = "allow"
-            "置信度评估" = "allow"
-        }
-        webfetch = "allow"
-        read = @{
-            "*" = "allow"
-            "*.env" = "deny"
-            "*.env.*" = "deny"
-            "*.env.example" = "allow"
-        }
-        todowrite = "allow"
+$moaConfig = @'
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "门童",
+  "experimental": {
+    "todo": true,
+    "subagent_depth": 2
+  },
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "moa-loop_*", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "list", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "Select-String *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "Get-ChildItem *", "effect": "allow" },
+    { "action": "shell", "resource": "Get-Content *", "effect": "allow" },
+    { "action": "shell", "resource": "cd *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run *", "effect": "allow" },
+    { "action": "shell", "resource": "pwsh .opencode/tests/*", "effect": "allow" },
+    { "action": "shell", "resource": "*$env:TEMP*", "effect": "allow" },
+    { "action": "shell", "resource": "*$env:TMP*", "effect": "allow" },
+    { "action": "shell", "resource": "*/tmp/*", "effect": "allow" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "del *", "effect": "ask" },
+    { "action": "shell", "resource": "Remove-Item *", "effect": "ask" },
+    { "action": "shell", "resource": "rd *", "effect": "ask" },
+    { "action": "shell", "resource": "rmdir *", "effect": "ask" },
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "工具人", "effect": "allow" },
+    { "action": "subagent", "resource": "工具人-mimo", "effect": "allow" },
+    { "action": "subagent", "resource": "闪电侠", "effect": "allow" },
+    { "action": "subagent", "resource": "视觉翻译", "effect": "allow" },
+    { "action": "subagent", "resource": "中级·工程", "effect": "allow" },
+    { "action": "subagent", "resource": "中级·创意", "effect": "allow" },
+    { "action": "subagent", "resource": "中级·码农", "effect": "allow" },
+    { "action": "subagent", "resource": "中级·融合", "effect": "allow" },
+    { "action": "subagent", "resource": "旗舰·架构", "effect": "allow" },
+    { "action": "subagent", "resource": "旗舰·规划", "effect": "allow" },
+    { "action": "subagent", "resource": "旗舰·工程", "effect": "allow" },
+    { "action": "subagent", "resource": "旗舰·融合", "effect": "allow" },
+    { "action": "subagent", "resource": "旗舰·执行", "effect": "allow" },
+    { "action": "subagent", "resource": "旗舰·质检", "effect": "allow" },
+    { "action": "subagent", "resource": "前端·还原", "effect": "allow" },
+    { "action": "subagent", "resource": "前端·逻辑", "effect": "allow" },
+    { "action": "subagent", "resource": "前端·动效", "effect": "allow" },
+    { "action": "subagent", "resource": "前端·总工", "effect": "allow" },
+    { "action": "subagent", "resource": "融合·保底", "effect": "allow" },
+    { "action": "subagent", "resource": "残差提取", "effect": "allow" },
+    { "action": "subagent", "resource": "置信度评估", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
+  "agents": {
+    "中级·工程": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "中级·创意": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "中级·码农": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "中级·融合": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "旗舰·架构": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "旗舰·规划": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "旗舰·工程": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "旗舰·融合": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "旗舰·执行": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "moa-loop_*", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "旗舰·质检": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "前端·逻辑": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "前端·动效": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "前端·总工": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "融合·保底": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "残差提取": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "置信度评估": {
+      "permissions": [
+        { "action": "*_*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "deny" },
+        { "action": "list", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "websearch", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
     }
-    agent = @{
-        "中级·工程" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "中级·创意" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "中级·码农" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "中级·融合" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "旗舰·架构" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "旗舰·规划" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "旗舰·工程" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "旗舰·融合" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "旗舰·执行" = @{ permission = @{ "*_*" = "deny"; "moa-loop_*" = "allow" } }
-        "旗舰·质检" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "前端·逻辑" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "前端·动效" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "前端·总工" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "融合·保底" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "残差提取" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
-        "置信度评估" = @{ permission = @{ "*_*" = "deny"; read = "deny"; bash = "deny"; grep = "deny"; glob = "deny"; list = "deny"; webfetch = "deny"; websearch = "deny"; edit = "deny" } }
+  },
+  "compaction": {
+    "auto": true,
+    "buffer": 15000
+  },
+  "mcp": {
+    "servers": {
+      "moa-loop": {
+        "type": "local",
+        "command": ["node", "longloop/server.js"],
+        "disabled": false,
+        "protocol": "legacy"
+      }
     }
-    compaction = @{ auto = $true; reserved = 15000 }
-    share = "manual"
-    snapshot = $true
-    mcp = @{
-        "moa-loop" = @{ type = "local"; command = @("node", "longloop/server.js"); enabled = $true }
+  },
+  "share": "manual",
+  "snapshots": true,
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash 1017",
+          "limit": { "context": 1000000, "output": 384000 },
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": true },
+          "variants": [
+            { "id": "t0.1-high", "settings": { "temperature": 0.1, "reasoningEffort": "high" } },
+            { "id": "t0.2-high", "settings": { "temperature": 0.2, "reasoningEffort": "high" } },
+            { "id": "t0.2-max", "settings": { "temperature": 0.2, "reasoningEffort": "max" } },
+            { "id": "t0.3-high", "settings": { "temperature": 0.3, "reasoningEffort": "high" } },
+            { "id": "t0.3-max", "settings": { "temperature": 0.3, "reasoningEffort": "max" } },
+            { "id": "t0.4-max", "settings": { "temperature": 0.4, "reasoningEffort": "max" } },
+            { "id": "t0.5-max", "settings": { "temperature": 0.5, "reasoningEffort": "max" } }
+          ]
+        },
+        "deepseek-v4-pro": {
+          "name": "DeepSeek V4 Pro",
+          "limit": { "context": 1000000, "output": 384000 },
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"], "temperature": true },
+          "variants": [
+            { "id": "t0.2-max", "settings": { "temperature": 0.2, "reasoningEffort": "max" } },
+            { "id": "t0.3-max", "settings": { "temperature": 0.3, "reasoningEffort": "max" } }
+          ]
+        },
+        "kimi-k2.7-code": {
+          "name": "Kimi K2.7 Code",
+          "limit": { "context": 262144, "output": 262144 },
+          "capabilities": { "tools": false, "input": ["text", "image"], "output": ["text"], "temperature": false },
+          "variants": [
+            { "id": "default", "settings": {} }
+          ]
+        },
+        "kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro",
+          "limit": { "context": 1048576, "output": 1048576 },
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": false },
+          "variants": [
+            { "id": "high", "settings": { "reasoningEffort": "high" } }
+          ]
+        },
+        "mimo-v2.6-flash": {
+          "name": "MiMo-V2.6-Flash",
+          "limit": { "context": 1048576, "output": 131072 },
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": true },
+          "variants": [
+            { "id": "t0.1", "settings": { "temperature": 0.1 } }
+          ]
+        },
+        "mimo-v2.6-pro": {
+          "name": "MiMo-V2.6-Pro",
+          "limit": { "context": 1048576, "output": 131072 },
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": true },
+          "variants": [
+            { "id": "t0.5", "settings": { "temperature": 0.5 } }
+          ]
+        },
+        "qwen3.7-plus": {
+          "name": "Qwen3.7 Plus",
+          "limit": { "context": 1000000, "output": 65536 },
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": true },
+          "variants": [
+            { "id": "t0.2", "settings": { "temperature": 0.2 } },
+            { "id": "t0.3", "settings": { "temperature": 0.3 } },
+            { "id": "t0.4", "settings": { "temperature": 0.4 } },
+            { "id": "t0.5", "settings": { "temperature": 0.5 } }
+          ]
+        },
+        "qwen3.8-max": {
+          "name": "Qwen3.8 Max",
+          "limit": { "context": 1000000, "output": 131072 },
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": true },
+          "variants": [
+            { "id": "t0.4-xhigh", "settings": { "temperature": 0.4, "reasoningEffort": "xhigh" } }
+          ]
+        }
+      }
     }
+  }
 }
+'@ | ConvertFrom-Json
 
 # 平台化：Unix 部署移除 Windows 专有删除禁令，保持生成的 opencode.json 平台纯净
 if (-not ($IsWindows -or $env:OS -eq "Windows_NT")) {
-    @("del *", "Remove-Item *", "rd *", "rmdir *") | ForEach-Object {
-        $moaConfig.permission.bash.Remove($_)
-    }
+    $denyRes = @("del *", "Remove-Item *", "rd *", "rmdir *")
+    $moaConfig.permissions = @($moaConfig.permissions | Where-Object { $_.resource -notin $denyRes })
 }
 
 if (Test-Path $opencodeJson) {
@@ -240,16 +519,13 @@ if (Test-Path $opencodeJson) {
     try {
         $existing = Get-Content $opencodeJson -Raw -Encoding UTF8 | ConvertFrom-Json
         
-        if ($existing.provider) {
-            $moaConfig | Add-Member -NotePropertyName "provider" -NotePropertyValue $existing.provider -Force
-            Write-Ok "保留 provider 配置"
+        if ($existing.providers) {
+            $moaConfig | Add-Member -NotePropertyName "providers" -NotePropertyValue $existing.providers -Force
+            Write-Ok "保留 providers 配置"
         }
         if ($existing.model) {
             $moaConfig | Add-Member -NotePropertyName "model" -NotePropertyValue $existing.model -Force
             Write-Ok "保留 model 配置"
-        }
-        if ($existing.small_model) {
-            $moaConfig | Add-Member -NotePropertyName "small_model" -NotePropertyValue $existing.small_model -Force
         }
     } catch {
         Write-Host "  ⚠ 无法解析现有配置，将创建新配置" -ForegroundColor Yellow
@@ -266,77 +542,33 @@ if (Test-Path $opencodeJson) {
 $moaConfig | ConvertTo-Json -Depth 10 | Set-Content $opencodeJson -Encoding UTF8
 Write-Ok "opencode.json 已更新"
 
-# 2.5 检查 opencode-go provider，如有需要提示输入 key
+# 2.5 检查 opencode-go provider 凭据，缺失则提示输入 key
 $needKey = $true
 try {
     $check = Get-Content $opencodeJson -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($check.provider -and $check.provider.'opencode-go') { $needKey = $false }
+    if ($check.providers.'opencode-go'.settings.apiKey) { $needKey = $false }
 } catch {}
 if ($needKey) {
-    Write-Host "`n⚠️ 未检测到 opencode-go provider。22 个 agent 全部使用 opencode-go/<model>，需要 Go API Key。" -ForegroundColor Yellow
+    Write-Host "`n⚠️ 未检测到 opencode-go 凭据。22 个 agent 全部使用 opencode-go/<model>，需要 Go API Key。" -ForegroundColor Yellow
     Write-Host "  可以在 opencode.ai/auth 创建后输入（非交互环境直接跳过）。" -ForegroundColor Gray
-    try { $apiKey = Read-Host "`n请输入你的 OpenCode Go API Key（留空跳过）" } catch { $apiKey = "" }
-    if ($apiKey) {
-        $providerBlock = @{
-            npm  = "@ai-sdk/openai-compatible"
-            name = "OpenCode Go (MoA)"
-            options = @{
-                baseURL = "https://opencode.ai/zen/go/v1"
-                apiKey  = $apiKey
-            }
-            models = @{
-                "deepseek-v4-flash" = @{ name = "deepseek-v4-flash" }
-                "mimo-v2.5"        = @{ name = "mimo-v2.5" }
-                "mimo-v2.5-pro"    = @{ name = "mimo-v2.5-pro" }
-                "minimax-m3"       = @{ name = "minimax-m3" }
-                "glm-5.2"          = @{ name = "glm-5.2" }
-                "qwen3.7-max"      = @{ name = "qwen3.7-max" }
-                "qwen3.7-plus"     = @{ name = "qwen3.7-plus" }
-                "kimi-k2.7-code"   = @{ name = "kimi-k2.7-code" }
-                "deepseek-v4-pro"  = @{ name = "deepseek-v4-pro" }
-                "kimi-k2.6"        = @{ name = "kimi-k2.6" }
-                "kimi-k3"          = @{ name = "kimi-k3" }
-            }
-        }
-        $merged = Get-Content $opencodeJson -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not $merged.provider) { $merged | Add-Member -NotePropertyName 'provider' -NotePropertyValue @{} -Force }
-        if ($merged.provider -is [hashtable]) { $merged.provider = [pscustomobject]$merged.provider }
-        $merged.provider | Add-Member -NotePropertyName 'opencode-go' -NotePropertyValue $providerBlock -Force
-        if (-not $merged.model) { $merged | Add-Member -NotePropertyName 'model' -NotePropertyValue 'opencode-go/deepseek-v4-flash' -Force }
-        $merged | ConvertTo-Json -Depth 10 | Set-Content $opencodeJson -Encoding UTF8
-        Write-Ok "opencode-go provider 已配置"
-    } else {
-            Write-Host "  ⚠ 未提供 key。已在 opencode.json 写入占位符 <YOUR_GO_API_KEY>。" -ForegroundColor Yellow
-    Write-Host "  -> 请编辑 opencode.json 的 provider.opencode-go.apiKey 填入真实 key（opencode.ai/auth 创建），再重启 OpenCode。" -ForegroundColor Gray
-    Write-Host "  -> OpenCode 仅加载 opencode.json 与系统级 ~/.config/opencode/opencode.json，不加载 user_config.json。" -ForegroundColor Gray
-    $placeholderProvider = @{
-        npm  = "@ai-sdk/openai-compatible"
-        name = "OpenCode Go (MoA)"
-        options = @{
-            baseURL = "https://opencode.ai/zen/go/v1"
-            apiKey  = "<YOUR_GO_API_KEY>"
-        }
-        models = @{
-            "deepseek-v4-flash" = @{ name = "deepseek-v4-flash" }
-            "mimo-v2.5"        = @{ name = "mimo-v2.5" }
-            "mimo-v2.5-pro"    = @{ name = "mimo-v2.5-pro" }
-            "minimax-m3"       = @{ name = "minimax-m3" }
-            "glm-5.2"          = @{ name = "glm-5.2" }
-            "qwen3.7-max"      = @{ name = "qwen3.7-max" }
-            "qwen3.7-plus"     = @{ name = "qwen3.7-plus" }
-            "kimi-k2.7-code"   = @{ name = "kimi-k2.7-code" }
-            "deepseek-v4-pro"  = @{ name = "deepseek-v4-pro" }
-            "kimi-k2.6"        = @{ name = "kimi-k2.6" }
-            "kimi-k3"          = @{ name = "kimi-k3" }
-        }
-    }
+    try { $apiKey = Read-Host "`n请输入你的 OpenCode Go API Key（留空写占位符）" } catch { $apiKey = "" }
+    if (-not $apiKey) { $apiKey = "<YOUR_GO_API_KEY>" }
     $merged = Get-Content $opencodeJson -Raw -Encoding UTF8 | ConvertFrom-Json
-    if (-not $merged.provider) { $merged | Add-Member -NotePropertyName 'provider' -NotePropertyValue @{} -Force }
-    if ($merged.provider -is [hashtable]) { $merged.provider = [pscustomobject]$merged.provider }
-    $merged.provider | Add-Member -NotePropertyName 'opencode-go' -NotePropertyValue $placeholderProvider -Force
-    if (-not $merged.model) { $merged | Add-Member -NotePropertyName 'model' -NotePropertyValue 'opencode-go/deepseek-v4-flash' -Force }
+    if (-not $merged.providers) { $merged | Add-Member -NotePropertyName 'providers' -NotePropertyValue @{} -Force }
+    if ($merged.providers -is [hashtable]) { $merged.providers = [pscustomobject]$merged.providers }
+    $goProvider = [pscustomobject]@{
+        settings = [pscustomobject]@{ baseURL = "https://opencode.ai/zen/go/v1"; apiKey = $apiKey }
+    }
+    if ($merged.providers.'opencode-go') {
+        $merged.providers.'opencode-go' | Add-Member -NotePropertyName 'settings' -NotePropertyValue $goProvider.settings -Force
+    } else {
+        $merged.providers | Add-Member -NotePropertyName 'opencode-go' -NotePropertyValue $goProvider -Force
+    }
     $merged | ConvertTo-Json -Depth 10 | Set-Content $opencodeJson -Encoding UTF8
-    Write-Ok "opencode-go provider 已写入（占位符 key）"
+    if ($apiKey -eq "<YOUR_GO_API_KEY>") {
+        Write-Host "  已写入占位符 key -> 请编辑 opencode.json 的 providers.opencode-go.settings.apiKey，再重启 OpenCode。" -ForegroundColor Yellow
+    } else {
+        Write-Ok "opencode-go 凭据已配置"
     }
 }
 

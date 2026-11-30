@@ -226,21 +226,24 @@ Check "门童 唯一合法格式 + invalid 映射" ($router -match '唯一合法
 foreach ($inst in @((Join-Path $base "install.ps1"), (Join-Path $base "install.sh"))) {
     if (Test-Path $inst) {
         $ic = Get-Content $inst -Raw -Encoding utf8
-        $names = @([regex]::Matches($ic, '"([^"\r\n*]+)"\s*[:=]\s*"allow"') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notmatch '[\s\*]' })
+        $names = @([regex]::Matches($ic, '"action":\s*"subagent",\s*"resource":\s*"([^"]+)",\s*"effect":\s*"allow"') | ForEach-Object { $_.Groups[1].Value })
         $missing = @($taskWhitelist | Where-Object { $names -notcontains $_ })
         Check "$(Split-Path $inst -Leaf) whitelist covers all 21 (missing: $($missing -join ','))" ($missing.Count -eq 0)
     }
 }
 
-Write-Host "`n=== Platform-specific deny branches in installers ===" -ForegroundColor Yellow
+Write-Host "`n=== Platform-specific deny branches in installers (V2) ===" -ForegroundColor Yellow
 if (Test-Path $installPs1) {
     $ic = Get-Content $installPs1 -Raw -Encoding utf8
-    Check "install.ps1 has platform deny branch" ($ic -match '\$IsWindows -or \$env:OS' -and $ic -match 'permission\.bash\.Remove')
+    Check "install.ps1 has platform branch" ($ic -match '\$IsWindows -or \$env:OS')
+    Check "install.ps1 filters permissions by resource" ($ic -match '\$moaConfig\.permissions' -and $ic -match 'Where-Object \{ \$_\.resource -notin \$denyRes')
+    Check "install.ps1 embeds V2 config (no V1 keys)" ($ic -match '"permissions": \[' -and $ic -notmatch '"permission": \{')
 }
 if (Test-Path $installSh) {
     $ic = Get-Content $installSh -Raw -Encoding utf8
     Check "install.sh has mingw/msys/cygwin detect" ($ic -match 'mingw\|msys\|cygwin')
-    Check "install.sh has jq deny injection" ($ic -match 'DENY_EXTRA' -and $ic -match 'reduce \$extra\[\]')
+    Check "install.sh filters permissions by resource" ($ic -match '\.permissions \|= map\(select\(\.resource as \$r' -and $ic -match 'index\(\$r\)\) == null')
+    Check "install.sh embeds V2 config (no V1 keys)" ($ic -match '"permissions": \[' -and $ic -notmatch '"permission": \{')
 }
 
 Write-Host "`n=== README core-fact anchor ===" -ForegroundColor Yellow
