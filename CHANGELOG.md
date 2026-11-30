@@ -45,6 +45,38 @@
 </details>
 ---
 
+## v0.0.29（2026-11-30）
+
+<details open>
+<summary>🇬🇧 English</summary>
+
+Two post-0.0.28 fixes found by a real shallow-clone + install walkthrough.
+
+### Fix (P1)
+- `install.ps1` / `install.sh` embedded config re-synced with `opencode.json`: added the 5 missing denies (`Get-Content *.env*`, `Select-String *env*`, `type *.env*`, `pwsh *..*`, `rg *--pre*`) and removed the 3 substring allows (`*$env:TEMP*`, `*$env:TMP*`, `*/tmp/*`). A fresh install had 61 rules vs the repo's 63 — a silent permission drift.
+- T0 now asserts the embedded rules **rule-by-rule** (sorted set equality) instead of only counting them, so drift fails the gate.
+
+### Fix (P2)
+- 门童 had two output formats (`[Stage:]`/`[Pipeline]` block plus `---闸门---`), so the protocol section was never emitted. Merged into a single `---闸门---` section carrying `gate/verifier/exit/summary/reason/stage/pipeline`; the duplicate definition is gone and the matrix/T0 assert the merged shape.
+
+</details>
+
+<details>
+<summary>🇨🇳 中文</summary>
+
+0.0.28 之后的两处修复，由「浅克隆 + 真实安装 + 简单使用」实测发现。
+
+### 修复（P1）
+- `install.ps1` / `install.sh` 内嵌配置与 `opencode.json` 重新同步：补 5 条缺失 deny（`Get-Content *.env*`、`Select-String *env*`、`type *.env*`、`pwsh *..*`、`rg *--pre*`），去掉 3 条子串 allow（`*$env:TEMP*`、`*$env:TMP*`、`*/tmp/*`）。新装出来 61 条 vs 仓库 63 条——静默的权限漂移。
+- T0 改为**规则级等值断言**（排序后逐条比对），数量相同但内容不同也会红。
+
+### 修复（P2）
+- 门童存在两套输出格式（`[Stage:]`/`[Pipeline]` 代码块 + `---闸门---`），导致协议节从不出现。合并为单一 `---闸门---` 节（gate/verifier/exit/summary/reason/stage/pipeline），删除重复定义，matrix 与 T0 断言合并后的形态。
+
+</details>
+
+---
+
 ## v0.0.28（2026-11-30）
 
 <details open>
