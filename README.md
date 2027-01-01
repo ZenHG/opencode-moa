@@ -15,7 +15,7 @@
 
 > **One conversation entry point, 21 specialized models collaborating automatically. Simple tasks use Flash (cheap), complex tasks call the flagship (expensive). Cost down up to ~90% (vs all-flagship) when simple tasks dominate the workload and flagship calls are minimized — actual savings depend on task mix; code quality significantly up.**
 
-> structured output (---section--- markers), 界线 acceptance, anti-cheat, auto-routing. See [CHANGELOG](CHANGELOG.md).
+> Structured output (`---section---` markers), 界线 acceptance, anti-cheat, auto-routing. See [CHANGELOG](CHANGELOG.md).
 
 <!-- ARCH-IMG -->
 ![OpenCode MoA Architecture](.github/moa-arch.png)
@@ -104,7 +104,7 @@ cp -r ../opencode-moa/longloop/ .
 # 1. clone the repo
 # 2. copy the .opencode directory and .moa config into your project
 # 3. manually merge opencode.json (do NOT replace directly!)
-#    merge MoA's permissions array and gents section in, keep your existing provider and model config
+#    merge MoA's permissions array and agents section in, keep your existing provider and model config
 ```
 
 > ⚠️ **Do not** use `cat >>` to append (corrupts JSON) and **do not** replace directly (loses your API key).
@@ -142,7 +142,7 @@ rm -rf your-project/.moa/
 | message with screenshot              | vision-translator converts to text → normal routing              | vision-translator                   |
 | message with error log / diagram / complex content | vision-translator decomposes content → normal routing  | vision-translator (fallback role)   |
 
-**Direct `@` calls (visible agents only):** `@闪电侠 help me write a hello world` · `@工具人 search all TODOs in the project` · `@视觉翻译 analyze this screenshot` — the other 18 agents are hidden from the `@` menu; 门童 calls them via the Task tool automatically.
+**Direct `@` calls (visible agents only):** `@闪电侠 help me write a hello world` · `@工具人 search all TODOs in the project` · `@视觉翻译 analyze this screenshot` — the other 17 agents are hidden from the `@` menu; 门童 calls them via the Task tool automatically.
 
 **One-click commands:**
 
@@ -161,7 +161,9 @@ rm -rf your-project/.moa/
 ---
 
 ### Verify-first (V2)
+
 Before routing, 门童 runs the task's `repro` verifier through 工具人. Pass (`exit=0` **and** `FAIL: 0`) → delivered immediately, no opinion layer. Fail, or exploratory with no verifier → escalate to the three-view chain. In unattended mode (LongLoop) a failure never escalates; it records a blocker and moves on.
+
 ### Migrating from V1
 V2 config is native: ordered `permissions` array, `agents`, `providers`, and model variants `provider/model#variant` (temperature / reasoning effort live there, not on the agent). Five Go models were retired — `deepseek-v4-flash`→`deepseek-v4.1-flash`, `kimi-k2.6`→`kimi-k3.1-pro`, `mimo-v2.5`→`mimo-v2.6-flash`, `mimo-v2.5-pro`→`mimo-v2.6-pro`, `qwen3.7-max`→`qwen3.8-max`. Install the V2 CLI: `curl -fsSL https://opencode.ai/v2/install | bash`.
 
